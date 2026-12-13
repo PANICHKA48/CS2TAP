@@ -640,7 +640,7 @@ function renderCallouts(mapName, btnEl) {
 
 // Переход с Главной страницы на конкретную статью во вкладке «Гайды»
 function openGuideArticle(anchorId) {
-  window.location.href = 'guides.html#' + anchorId;
+  window.location.href = 'guides#' + anchorId;
 }
 
 

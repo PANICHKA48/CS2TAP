@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CS2TAP — Генератор прицелов, биндов и конфигов CS2</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="img/favicon.png">
+  <link rel="apple-touch-icon" href="img/favicon.png">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Manrope', 'sans-serif'], display: ['Unbounded', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+  <style>
+    html { scrollbar-gutter: stable; overflow-anchor: none; }
+    body {
+      background-color: #06080d;
+      background-image:
+        radial-gradient(ellipse 85% 50% at 50% -8%, rgba(245, 158, 11, 0.26), transparent 68%),
+        radial-gradient(circle at 12% 35%, rgba(56, 189, 248, 0.08), transparent 45%),
+        radial-gradient(circle at 88% 75%, rgba(245, 158, 11, 0.10), transparent 50%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+      background-attachment: fixed;
+      color: #f1f5f9;
+    }
+    .card {
+      background: linear-gradient(165deg, rgba(26, 32, 46, 0.88) 0%, rgba(12, 15, 23, 0.95) 100%);
+      border: 1px solid rgba(245, 158, 11, 0.22);
+      border-top: 1px solid rgba(251, 191, 36, 0.48);
+      box-shadow: 0 18px 45px -12px rgba(0, 0, 0, 0.85), inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(14px);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover {
+      border-color: rgba(245, 158, 11, 0.45);
+      box-shadow: 0 22px 55px -12px rgba(0, 0, 0, 0.9), 0 0 28px -6px rgba(245, 158, 11, 0.22), inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .neon-glow {
+      box-shadow: 0 0 25px rgba(245, 158, 11, 0.18);
+    }
+    /* Кастомные киберспортивные ползунки */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #f59e0b;
+      border: 2px solid #07080b;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.75);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+      box-shadow: 0 0 18px rgba(245, 158, 11, 1);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #f59e0b;
+      border: 2px solid #07080b;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.75);
+      cursor: pointer;
+    }
+
+    /* Кастомные киберспортивные чекбоксы */
+    .cs-check {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 1.5px solid rgba(245, 158, 11, 0.45);
+      background: rgba(9, 11, 16, 0.9);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+    .cs-check:hover {
+      border-color: #f59e0b;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.25);
+    }
+    .cs-check:checked {
+      background: #f59e0b;
+      border-color: #f59e0b;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.45);
+    }
+    .cs-check:checked::after {
+      content: "";
+      width: 5px;
+      height: 9px;
+      border: solid #07080b;
+      border-width: 0 2.2px 2.2px 0;
+      transform: rotate(45deg);
+      margin-bottom: 1px;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .tab-animate {
+      animation: fadeSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .cs-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .cs-scroll::-webkit-scrollbar-track { background: rgba(9, 11, 16, 0.8); border-radius: 999px; }
+    .cs-scroll::-webkit-scrollbar-thumb { background: rgba(245, 158, 11, 0.35); border-radius: 999px; }
+    .cs-scroll::-webkit-scrollbar-thumb:hover { background: rgba(245, 158, 11, 0.75); }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+      appearance: textfield;
+      background: rgba(9, 11, 16, 0.9) !important;
+      border: 1px solid rgba(245, 158, 11, 0.25) !important;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input[type="number"]:focus {
+      border-color: #f59e0b !important;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.25);
+    }
+
+    select.cs-select {
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+      background-color: rgba(9, 11, 16, 0.92);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      padding-right: 2rem;
+      background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNCIgaGVpZ2h0PSIxNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmNTllMGIiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Im02IDkgNiA2IDYtNiIvPjwvc3ZnPg==");
+      background-repeat: no-repeat;
+      background-position: right 0.65rem center;
+      background-size: 14px;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    select.cs-select:hover,
+    select.cs-select:focus {
+      border-color: #f59e0b;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.25);
+    }
+    select.cs-select option {
+      background-color: #0d1017;
+      color: #e2e8f0;
+    }
+    /* 1. Живая тактическая сетка и дыхание света на фоне */
+    @keyframes gridDrift {
+      0% { background-position: 0 0, 0 0, 0 0, 0 0, 0 0; }
+      100% { background-position: 0 0, 0 0, 0 0, 44px 44px, 44px 44px; }
+    }
+    body {
+      animation: gridDrift 28s linear infinite;
+    }
+
+    /* 2. Световой блик (Shimmer) для акцентных золотых кнопок */
+    .btn-shimmer {
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-shimmer::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+      transform: skewX(-20deg);
+      transition: left 0.55s ease;
+      pointer-events: none;
+    }
+    .btn-shimmer:hover::after {
+      left: 140%;
+    }
+
+    /* 3. Плавный подъём интерактивных карточек при наведении */
+    .card-lift {
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .card-lift:hover {
+      transform: translateY(-4px);
+    }
+    /* Мягкое «дыхание» верхнего золотого прожектора */
+    @keyframes spotlightPulse {
+      0%, 100% { opacity: 0.55; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.08); }
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      top: -15%;
+      left: 50%;
+      width: 80vw;
+      height: 55vh;
+      margin-left: -40vw;
+      background: radial-gradient(ellipse at center, rgba(245, 158, 11, 0.22) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: -1;
+      animation: spotlightPulse 8s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <header class="border-b border-amber-500/20 bg-[#070910]/85 backdrop-blur-xl sticky top-0 z-50">
+    <div class="max-w-6xl mx-auto px-4 h-18 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Фирменный киберспортивный логотип CS2TAP -->
+      <a href="index.html" class="flex items-center gap-3 cursor-pointer group select-none">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 p-[1.5px] shadow-[0_0_20px_rgba(245,158,11,0.35)] group-hover:shadow-[0_0_28px_rgba(245,158,11,0.6)] transition">
+          <div class="w-full h-full rounded-[10px] bg-[#090c14] flex items-center justify-center">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="8" stroke="#f59e0b" stroke-width="2" stroke-dasharray="10 4"/>
+              <path d="M12 2V6M12 18V22M2 12H6M18 12H22" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="12" cy="12" r="2" fill="#ffffff"/>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-display text-2xl font-extrabold tracking-wider text-white leading-none">CS2<span class="text-amber-400">TAP</span></span>
+            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">RU</span>
+          </div>
+          <span class="text-[9px] uppercase tracking-[0.28em] text-slate-400 font-semibold block mt-0.5">CYBER TOOLKIT</span>
+        </div>
+      </a>
+
+      <!-- Стеклянная панель навигации с иконками -->
+      <nav class="flex flex-wrap gap-1 bg-slate-900/75 p-1.5 rounded-2xl border border-amber-500/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+        <a href="index.html" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500 text-black transition">Главная</a>
+        <a href="crosshair.html" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-white/5 hover:text-white transition">Прицелы</a>
+        <a href="binds.html" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-white/5 hover:text-white transition">Бинды и Конфиг</a>
+        <a href="fps.html" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-white/5 hover:text-white transition">Оптимизация FPS</a>
+        <a href="tools.html" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-white/5 hover:text-white transition">Инструменты</a>
+        <a href="guides.html" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-white/5 hover:text-white transition">Гайды</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-8 flex-1 w-full">
+
+    <!-- ВКЛАДКА 0: ГЛАВНАЯ СТРАНИЦА (HERO + НАВИГАЦИЯ + SEO-КОНТЕНТ) -->
+    <section id="section-home" class="space-y-12">
+      <!-- Первый экран (Hero) -->
+      <div class="text-center space-y-5 pt-4 max-w-3xl mx-auto">
+        <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-[11px] uppercase tracking-[0.25em] text-amber-300 font-bold shadow-[0_0_20px_rgba(245,158,11,0.25)]">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_#34d399]"></span>
+          <span>CS2TAP // АКТУАЛЬНО ПОД ПАТЧ CS2 2026</span>
+        </div>
+        <h1 class="font-display text-4xl sm:text-5xl md:text-6xl font-extrabold text-white uppercase leading-tight">
+          ВСЁ ДЛЯ ТВОЕГО <span class="text-amber-400 drop-shadow-[0_0_20px_rgba(245,158,11,0.45)]">ИДЕАЛЬНОГО АИМА</span> В CS2
+        </h1>
+        <p class="text-slate-400 text-sm sm:text-base leading-relaxed">
+          Бесплатный набор инструментов для настройки Counter-Strike 2: конструктор прицелов с пресетами про-сцены, сборка рабочего <code class="text-amber-400">autoexec.cfg</code>, подробный гайд по повышению FPS и калькулятор eDPI без регистрации и лишней воды.
+        </p>
+        <div class="flex flex-wrap justify-center gap-3 pt-2">
+          <button onclick="switchTab('crosshair')" class="btn-shimmer px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-sm transition neon-glow">
+            Настроить прицел →
+          </button>
+          <button onclick="switchTab('fps')" class="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 font-semibold text-sm transition">
+            Поднять FPS в CS2
+          </button>
+        </div>
+        <!-- Полоса живых показателей платформы -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 max-w-2xl mx-auto">
+          <div class="rounded-xl bg-black/50 border border-amber-500/20 py-2.5 px-3">
+            <div class="font-display text-xl font-extrabold text-amber-400">13<br>PRO</div>
+            <div class="text-[11px] text-slate-400 uppercase tracking-wider">Прицелов и сенсы</div>
+          </div>
+          <div class="rounded-xl bg-black/50 border border-amber-500/20 py-2.5 px-3">
+            <div class="font-display text-xl font-extrabold text-white">36 БИНДОВ</div>
+            <div class="text-[11px] text-slate-400 uppercase tracking-wider">В конструкторе CFG</div>
+          </div>
+          <div class="rounded-xl bg-black/50 border border-amber-500/20 py-2.5 px-3">
+            <div class="font-display text-xl font-extrabold text-amber-400">65 КОМАНД</div>
+            <div class="text-[11px] text-slate-400 uppercase tracking-wider">В базе знаний CS2</div>
+          </div>
+          <div class="rounded-xl bg-black/50 border border-amber-500/20 py-2.5 px-3">
+            <div class="font-display text-xl font-extrabold text-emerald-400">7<br>КАРТ</div>
+            <div class="text-[11px] text-slate-400 uppercase tracking-wider">Активный маппул</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 карточки быстрого перехода к инструментам -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div onclick="location.href='crosshair.html'" class="card card-lift rounded-2xl p-5 space-y-3 cursor-pointer hover:border-amber-400/60 transition group">
+          <div class="flex justify-between items-center">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center">
+              <i data-lucide="crosshair" class="w-5 h-5"></i>
+            </div>
+            <span class="text-[10px] font-mono text-slate-500">01 // AIM</span>
+          </div>
+          <h2 class="font-display text-lg font-bold text-white group-hover:text-amber-400 uppercase transition">Генератор прицелов</h2>
+          <p class="text-sm text-slate-300 leading-relaxed">Проверка прицела на фонах карт Mirage, Dust 2 и Inferno + коды donk, m0NESY, s1mple, ZywOo и NiKo.</p>
+        </div>
+
+        <div onclick="location.href='binds.html'" class="card card-lift rounded-2xl p-5 space-y-3 cursor-pointer hover:border-amber-400/60 transition group">
+          <div class="flex justify-between items-center">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center">
+              <i data-lucide="terminal" class="w-5 h-5"></i>
+            </div>
+            <span class="text-[10px] font-mono text-slate-500">02 // CFG</span>
+          </div>
+          <h2 class="font-display text-lg font-bold text-white group-hover:text-amber-400 uppercase transition">Конструктор конфига</h2>
+          <p class="text-sm text-slate-300 leading-relaxed">36 актуальных биндов для CS2 без заблокированных команд: прыжок на колёсико, быстрые гранаты и мут в клатче.</p>
+        </div>
+
+        <div onclick="location.href='fps.html'" class="card card-lift rounded-2xl p-5 space-y-3 cursor-pointer hover:border-amber-400/60 transition group">
+          <div class="flex justify-between items-center">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center">
+              <i data-lucide="zap" class="w-5 h-5"></i>
+            </div>
+            <span class="text-[10px] font-mono text-slate-500">03 // BOOST</span>
+          </div>
+          <h2 class="font-display text-lg font-bold text-white group-hover:text-amber-400 uppercase transition">Оптимизация FPS</h2>
+          <p class="text-sm text-slate-300 leading-relaxed">Конструктор параметров запуска Steam от 60 до 540 Гц и детальный разбор графики, NVIDIA, AMD и Windows.</p>
+        </div>
+
+        <div onclick="location.href='tools.html'" class="card card-lift rounded-2xl p-5 space-y-3 cursor-pointer hover:border-amber-400/60 transition group">
+          <div class="flex justify-between items-center">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center">
+              <i data-lucide="sliders" class="w-5 h-5"></i>
+            </div>
+            <span class="text-[10px] font-mono text-slate-500">04 // PRO</span>
+          </div>
+          <h2 class="font-display text-lg font-bold text-white group-hover:text-amber-400 uppercase transition">eDPI и тренировка</h2>
+          <p class="text-sm text-slate-300 leading-relaxed">Калькулятор eDPI, перевод сенсы из Valorant/Apex, актуальная база настроек про-игроков и конфиг раскидок.</p>
+        </div>
+      </div>
+      <!-- Популярные статьи и гайды (перелинковка на раздел Гайды) -->
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] uppercase tracking-[0.25em] text-amber-400 font-semibold">ПОПУЛЯРНЫЕ ГАЙДЫ И СПРАВОЧНИКИ</span>
+          <button onclick="switchTab('guides')" class="text-xs text-slate-300 hover:text-amber-400 font-semibold transition">Все гайды →</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div onclick="location.href='guides.html#guide-commands'" class="card card-lift rounded-2xl p-4 space-y-2 cursor-pointer hover:border-amber-400/60 transition group">
+            <span class="text-[10px] font-mono text-amber-400">СПРАВОЧНИК // 65 КОМАНД</span>
+            <h3 class="font-display text-base font-bold text-white group-hover:text-amber-400 uppercase transition">Консольные команды CS2</h3>
+            <p class="text-xs text-slate-300">Поиск по всем рабочим командам для FPS, звука, радара и тренировки раскидок.</p>
+          </div>
+          <div onclick="location.href='guides.html#guide-premier'" class="card card-lift rounded-2xl p-4 space-y-2 cursor-pointer hover:border-amber-400/60 transition group">
+            <span class="text-[10px] font-mono text-amber-400">РЕЙТИНГ // CSR</span>
+            <h3 class="font-display text-base font-bold text-white group-hover:text-amber-400 uppercase transition">Таблица рангов Premier</h3>
+            <p class="text-xs text-slate-300">Пороги очков от 1 000 до 30 000+ CSR, цвета рамок и сравнение с уровнем игры.</p>
+          </div>
+          <div onclick="location.href='guides.html#guide-callouts'" class="card card-lift rounded-2xl p-4 space-y-2 cursor-pointer hover:border-amber-400/60 transition group">
+            <span class="text-[10px] font-mono text-amber-400">КАРТЫ // MAP POOL</span>
+            <h3 class="font-display text-base font-bold text-white group-hover:text-amber-400 uppercase transition">Позиции на картах (Callouts)</h3>
+            <p class="text-xs text-slate-300">Основные названия точек на Mirage, Dust 2, Inferno, Ancient, Anubis, Nuke и Train.</p>
+          </div>
+          <div onclick="location.href='guides.html#guide-economy'" class="card card-lift rounded-2xl p-4 space-y-2 cursor-pointer hover:border-amber-400/60 transition group">
+            <span class="text-[10px] font-mono text-amber-400">МЕХАНИКА // БАЛАНС</span>
+            <h3 class="font-display text-base font-bold text-white group-hover:text-amber-400 uppercase transition">Экономика и звук в CS2</h3>
+            <p class="text-xs text-slate-300">Бонусы за серию поражений (Loss Bonus), правила эко/форса и настройка микрофона.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Компактный SEO-блок и интерактивный FAQ (аккордеон) -->
+      <article class="card rounded-2xl p-6 md:p-8 space-y-5">
+        <div class="space-y-2 border-b border-slate-800 pb-4">
+          <span class="text-[10px] uppercase tracking-[0.25em] text-amber-400 font-semibold">БАЗА ЗНАНИЙ // FAQ</span>
+          <h2 class="font-display text-2xl font-bold text-white uppercase">Частые вопросы по настройке Counter-Strike 2</h2>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            <strong class="text-white">CS2TAP</strong> — бесплатный киберспортивный инструментарий для тонкой настройки клиента CS2 под ваш монитор, мышь и стиль игры без регистрации и лишней воды.
+          </p>
+        </div>
+
+        <div class="space-y-2.5">
+          <details class="group rounded-xl bg-black/45 border border-slate-800/90 open:border-amber-500/40 transition">
+            <summary class="flex items-center justify-between p-4 cursor-pointer list-none font-display text-sm sm:text-base font-bold text-amber-400 uppercase">
+              <span>Как установить скачанный autoexec.cfg в CS2?</span>
+              <span class="text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+            </summary>
+            <div class="px-4 pb-4 text-sm text-slate-300 leading-relaxed border-t border-slate-800/60 pt-3">
+              Откройте библиотеку Steam → ПКМ по <em>Counter-Strike 2 → Управление → Просмотреть локальные файлы</em>. Перейдите в папку <code class="text-amber-400">game\csgo\cfg</code> и поместите туда файл <code class="text-white">autoexec.cfg</code>. В параметры запуска Steam добавьте <code class="text-amber-400">+exec autoexec.cfg</code>.
+            </div>
+          </details>
+
+          <details class="group rounded-xl bg-black/45 border border-slate-800/90 open:border-amber-500/40 transition">
+            <summary class="flex items-center justify-between p-4 cursor-pointer list-none font-display text-sm sm:text-base font-bold text-amber-400 uppercase">
+              <span>Какой eDPI считается оптимальным для CS2?</span>
+              <span class="text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+            </summary>
+            <div class="px-4 pb-4 text-sm text-slate-300 leading-relaxed border-t border-slate-800/60 pt-3">
+              <strong class="text-white">eDPI</strong> = DPI мыши × игровая чувствительность (например, <code class="text-amber-400">800 × 1.25 = 1000 eDPI</code>). Большинство про-игроков используют диапазон <strong class="text-white">550–1200 eDPI</strong> для стабильной доводки на дальних дистанциях.
+            </div>
+          </details>
+
+          <details class="group rounded-xl bg-black/45 border border-slate-800/90 open:border-amber-500/40 transition">
+            <summary class="flex items-center justify-between p-4 cursor-pointer list-none font-display text-sm sm:text-base font-bold text-amber-400 uppercase">
+              <span>Как сделать растянутое 4:3 без чёрных полос?</span>
+              <span class="text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+            </summary>
+            <div class="px-4 pb-4 text-sm text-slate-300 leading-relaxed border-t border-slate-800/60 pt-3 space-y-1.5">
+              <p><strong class="text-white">NVIDIA:</strong> Панель управления NVIDIA → <em>Регулировка размера и положения рабочего стола</em> → режим <em>«Во весь экран»</em>, масштабирование на <em>ГП (GPU)</em>.</p>
+              <p><strong class="text-white">AMD Radeon:</strong> AMD Software → <em>Настройки → Дисплей</em> → включите <em>Масштабирование ГП</em> и выберите <em>«Полная панель»</em>.</p>
+            </div>
+          </details>
+
+          <details class="group rounded-xl bg-black/45 border border-slate-800/90 open:border-amber-500/40 transition">
+            <summary class="flex items-center justify-between p-4 cursor-pointer list-none font-display text-sm sm:text-base font-bold text-amber-400 uppercase">
+              <span>Какие настройки звука лучше для позиционирования шагов?</span>
+              <span class="text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+            </summary>
+            <div class="px-4 pb-4 text-sm text-slate-300 leading-relaxed border-t border-slate-800/60 pt-3">
+              В настройках звука CS2 выберите профиль эквалайзера <strong class="text-white">«Чёткий» (Crisp)</strong>, поставьте <em>Изоляцию боковых каналов</em> на <code class="text-amber-400">60%</code>, включите <em>Коррекцию перспективы</em> и отключите программный 7.1 в софте наушников.
+            </div>
+          </details>
+        </div>
+      </article>
+
+    </section>
+
+    <section id="section-crosshair" class="hidden space-y-8">
+      <!-- Центрированный киберспортивный заголовок как на референсе -->
+      <div class="text-center space-y-2 pt-2">
+        <div class="text-[11px] uppercase tracking-[0.25em] text-amber-400 font-semibold">КОНФИГУРАТОР ПРИЦЕЛА // CS2TAP</div>
+        <h1 class="font-display text-4xl md:text-5xl font-extrabold text-white uppercase tracking-wide">
+          ГЕНЕРАТОР ПРИЦЕЛА <span class="text-amber-400 drop-shadow-[0_0_15px_rgba(245,158,11,0.4)]">PRO-ИГРОКОВ</span>
+        </h1>
+        <p class="text-slate-400 text-xs sm:text-sm max-w-xl mx-auto">Точная настройка прицела в реальном времени или готовые пресеты лучших игроков мира</p>
+      </div>
+
+            <!-- Импорт прицела из консольных команд CS2 -->
+      <div class="card rounded-2xl p-3.5 flex flex-col sm:flex-row items-center gap-2.5">
+        <span class="text-[11px] uppercase tracking-[0.15em] text-amber-400 font-semibold shrink-0 px-2">ИМПОРТ ПРИЦЕЛА:</span>
+        <input id="ch-import-input" type="text" placeholder="Вставь свои команды cl_crosshairsize 2; cl_crosshairgap -3; ..." class="w-full bg-black/60 border border-slate-800 focus:border-amber-500/60 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 font-mono focus:outline-none">
+        <button onclick="importCrosshair()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-amber-500 hover:text-black text-xs font-bold text-white shrink-0 transition">Загрузить</button>
+      </div>
+
+      <!-- Панель пресетов про-игроков с HUD-подписью -->
+      <div class="card rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+        <span class="text-[10px] uppercase tracking-[0.2em] text-slate-400 font-semibold px-2">ПРЕСЕТЫ ПРО-СЦЕНЫ:</span>
+        <div id="pro-presets-container" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Окно предпросмотра с переключателем карт CS2 -->
+        <div id="preview-box" class="lg:col-span-7 card rounded-2xl p-4 flex flex-col justify-between min-h-[320px] bg-cover bg-center"
+             style="background-image: linear-gradient(rgba(0,0,0,0.2), rgba(0,0,0,0.4)), url('img/mirage.jpg');">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <!-- Переключатель фонов карт с подсветкой активной -->
+            <div class="flex gap-1.5 bg-black/70 p-1 rounded-xl border border-slate-800 text-xs">
+              <button onclick="setMapBg('dark', this)" class="map-bg-btn px-2.5 py-1 rounded-lg text-slate-300 hover:bg-slate-800 font-semibold transition">Тёмный</button>
+              <button onclick="setMapBg('mirage', this)" class="map-bg-btn px-2.5 py-1 rounded-lg bg-amber-500 text-black font-bold transition shadow-[0_0_10px_rgba(245,158,11,0.4)]">Mirage</button>
+              <button onclick="setMapBg('dust2', this)" class="map-bg-btn px-2.5 py-1 rounded-lg text-slate-300 hover:bg-slate-800 font-semibold transition">Dust 2</button>
+              <button onclick="setMapBg('inferno', this)" class="map-bg-btn px-2.5 py-1 rounded-lg text-slate-300 hover:bg-slate-800 font-semibold transition">Inferno</button>
+            </div>
+
+            <!-- Палитра цветов прицела -->
+            <div id="ch-colors-box" class="flex items-center gap-2 bg-black/60 px-2.5 py-1.5 rounded-xl border border-slate-800">
+              <button onclick="setColor('#00ff00', this)" title="Зелёный" class="ch-color-btn w-5 h-5 rounded-full bg-[#00ff00] border-2 border-white/70 hover:scale-125 transition-all duration-150 ring-2 ring-amber-400 scale-110"></button>
+              <button onclick="setColor('#00ffff', this)" title="Голубой (Cyan)" class="ch-color-btn w-5 h-5 rounded-full bg-[#00ffff] border-2 border-white/60 hover:scale-125 transition-all duration-150"></button>
+              <button onclick="setColor('#ffff00', this)" title="Жёлтый" class="ch-color-btn w-5 h-5 rounded-full bg-[#ffff00] border-2 border-white/60 hover:scale-125 transition-all duration-150"></button>
+              <button onclick="setColor('#ffffff', this)" title="Белый" class="ch-color-btn w-5 h-5 rounded-full bg-[#ffffff] border-2 border-white/60 hover:scale-125 transition-all duration-150"></button>
+              <button onclick="setColor('#ff3b30', this)" title="Красный" class="ch-color-btn w-5 h-5 rounded-full bg-[#ff3b30] border-2 border-white/60 hover:scale-125 transition-all duration-150"></button>
+              <button onclick="setColor('#ff2d95', this)" title="Розовый (Неон)" class="ch-color-btn w-5 h-5 rounded-full bg-[#ff2d95] border-2 border-white/60 hover:scale-125 transition-all duration-150"></button>
+              <button onclick="setColor('#ff9500', this)" title="Оранжевый" class="ch-color-btn w-5 h-5 rounded-full bg-[#ff9500] border-2 border-white/60 hover:scale-125 transition-all duration-150"></button>
+            </div>
+          </div>
+
+          <div class="flex-1 flex items-center justify-center relative">
+            <div id="ch-preview" class="relative flex items-center justify-center">
+              <div id="ch-top" class="absolute"></div>
+              <div id="ch-bottom" class="absolute"></div>
+              <div id="ch-left" class="absolute"></div>
+              <div id="ch-right" class="absolute"></div>
+              <div id="ch-dot" class="absolute hidden"></div>
+            </div>
+          </div>
+
+          <div class="flex gap-2 bg-black/70 p-2 rounded-xl border border-slate-800">
+            <input id="ch-command" type="text" readonly class="bg-transparent text-xs text-slate-300 w-full px-2 focus:outline-none font-mono" />
+            <button onclick="copyText('ch-command', this)" class="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-black font-semibold text-xs rounded-lg flex items-center gap-1.5 shrink-0">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Копировать</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 card rounded-2xl p-6 space-y-5">
+          <div>
+            <div class="flex justify-between text-xs mb-1"><span>Длина (Size)</span><span id="val-size" class="text-amber-400">2</span></div>
+            <input id="inp-size" type="range" min="0" max="10" step="0.5" value="2" oninput="updateCrosshair()" class="w-full">
+          </div>
+          <div>
+            <div class="flex justify-between text-xs mb-1"><span>Толщина (Thickness)</span><span id="val-thick" class="text-amber-400">1</span></div>
+            <input id="inp-thick" type="range" min="0.5" max="5" step="0.5" value="1" oninput="updateCrosshair()" class="w-full">
+          </div>
+          <div>
+            <div class="flex justify-between text-xs mb-1"><span>Зазор (Gap)</span><span id="val-gap" class="text-amber-400">-2</span></div>
+            <input id="inp-gap" type="range" min="-5" max="5" step="1" value="-2" oninput="updateCrosshair()" class="w-full">
+          </div>
+          <div>
+            <div class="flex justify-between text-xs mb-1"><span>Прозрачность (Alpha)</span><span id="val-alpha" class="text-amber-400">255</span></div>
+            <input id="inp-alpha" type="range" min="50" max="255" step="5" value="255" oninput="updateCrosshair()" class="w-full">
+          </div>
+
+          <label class="flex items-center justify-between pt-3 border-t border-[#1f2633] text-sm cursor-pointer">
+            <span>Точка в центре</span>
+            <input id="inp-dot" type="checkbox" onchange="updateCrosshair()" class="cs-check">
+          </label>
+          <label class="flex items-center justify-between text-sm cursor-pointer">
+            <span>Чёрная обводка</span>
+            <input id="inp-outline" type="checkbox" checked onchange="updateCrosshair()" class="cs-check">
+          </label>
+          <div class="pt-3 border-t border-[#1f2633] text-xs text-slate-400">
+            Совет: для дальних дистанций (Mirage / Dust 2) лучше подходят тонкие статические прицелы с зазором <span class="text-amber-400">-3</span> или <span class="text-amber-400">-4</span>.
+          </div>
+        </div>
+      </div>
+      <!-- Полезный контент и типы прицелов в CS2 -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 pt-2">
+        <div class="card rounded-2xl p-5 space-y-2">
+          <h3 class="font-display text-lg font-bold text-amber-400 uppercase">Тонкий статический крестик</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">Выбор 85% про-игроков (donk, NiKo, b1t). Минимальная толщина (0.5–1) и отрицательный зазор (-3 или -4) не перекрывают голову соперника на дальних позициях Mirage и Dust 2.</p>
+        </div>
+        <div class="card rounded-2xl p-5 space-y-2">
+          <h3 class="font-display text-lg font-bold text-amber-400 uppercase">Прицел-точка (Dot Crosshair)</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">Длина 0, включённая точка в центре и тонкая чёрная обводка. Идеален для тех, кто любит ставить ваншоты с AK-47 и Desert Eagle, но требует привыкания при зажиме спрея.</p>
+        </div>
+        <div class="card rounded-2xl p-5 space-y-2">
+          <h3 class="font-display text-lg font-bold text-amber-400 uppercase">Какой цвет выбрать?</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">Зелёный и голубой (Cyan) лучше всего контрастируют с песочными стенами Dust 2, Mirage и Anubis. Белый и жёлтый требуют тонкой тёмной обводки на ярких участках карты.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА 3: БИНДЫ И КОНФИГ -->
+    <section id="section-binds" class="hidden space-y-6">
+      <div class="text-center space-y-2 pt-2">
+        <div class="text-[11px] uppercase tracking-[0.25em] text-amber-400 font-semibold">КОНСТРУКТОР КОНФИГА // CS2TAP</div>
+        <h1 class="font-display text-4xl sm:text-5xl font-extrabold text-white uppercase leading-tight">
+          СБОРКА <span class="text-amber-400 drop-shadow-[0_0_20px_rgba(245,158,11,0.45)]">AUTOEXEC.CFG</span> (36 БИНДОВ)
+        </h1>
+        <p class="text-slate-300 text-sm max-w-2xl mx-auto">Отметь нужные команды — справа автоматически соберётся готовый конфиг для CS2.</p>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 card rounded-2xl p-6 space-y-4">
+          <!-- Поиск и фильтры по категориям биндов -->
+          <div class="space-y-2.5">
+            <input id="bind-search" type="text" oninput="renderBindsList()" placeholder="Поиск бинда или команды (например: прыжок, дым, флешка, мут)..." class="w-full bg-black/60 border border-slate-800 focus:border-amber-500/60 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none">
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="setBindCategory('Все', this)" class="bind-cat-btn px-3 py-1.5 rounded-lg bg-amber-500 text-black text-xs font-bold transition">Все (36)</button>
+              <button onclick="setBindCategory('Движение', this)" class="bind-cat-btn px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 text-xs font-semibold transition">Движение</button>
+              <button onclick="setBindCategory('Гранаты', this)" class="bind-cat-btn px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 text-xs font-semibold transition">Гранаты</button>
+              <button onclick="setBindCategory('Оружие', this)" class="bind-cat-btn px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 text-xs font-semibold transition">Оружие</button>
+              <button onclick="setBindCategory('Радар и звук', this)" class="bind-cat-btn px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 text-xs font-semibold transition">Радар и звук</button>
+              <button onclick="setBindCategory('Интерфейс', this)" class="bind-cat-btn px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 text-xs font-semibold transition">Интерфейс</button>
+              <button onclick="setBindCategory('Сеть и FPS', this)" class="bind-cat-btn px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 text-xs font-semibold transition">Сеть и FPS</button>
+            </div>
+          </div>
+          <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-black/40 border border-slate-800/80 text-xs">
+            <label class="flex items-center gap-2.5 cursor-pointer select-none text-slate-300 hover:text-white transition">
+              <input id="binds-select-all" type="checkbox" onchange="toggleAllVisibleBinds(this.checked)" class="cs-check">
+              <span class="font-semibold">Выбрать / снять все бинды в списке</span>
+            </label>
+            <span id="binds-selected-count" class="text-amber-400 font-mono">Выбрано: 22 из 36</span>
+          </div>
+          <div id="binds-list-container" class="max-h-[380px] overflow-y-auto cs-scroll pr-1.5 space-y-2.5"></div>
+        </div>
+
+        <div class="lg:col-span-5 card rounded-2xl p-6 flex flex-col justify-between space-y-4">
+          <textarea id="cfg-output" readonly class="w-full flex-1 min-h-[340px] bg-black/70 border border-slate-800 rounded-xl p-3 text-xs font-mono text-slate-300 focus:outline-none"></textarea>
+          <div class="flex gap-2">
+            <button onclick="copyText('cfg-output', this)" class="flex-1 py-3 bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs rounded-xl"><span>Копировать текст</span></button>
+            <button onclick="downloadCfg()" class="flex-1 py-3 bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs rounded-xl">Скачать autoexec.cfg</button>
+          </div>
+        </div>
+      </div>
+      <!-- Пошаговая инструкция по установке autoexec.cfg -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+        <div class="card rounded-2xl p-6 space-y-2.5">
+          <h3 class="font-display text-xl font-bold text-amber-400 uppercase">1. Куда кидать скачанный autoexec.cfg</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">Откройте папку с игрой: <code class="text-amber-400">Steam\steamapps\common\Counter-Strike Global Offensive\game\csgo\cfg</code> и перетащите туда скачанный файл <code class="text-white">autoexec.cfg</code>.</p>
+          <p class="text-sm text-slate-300 leading-relaxed">Чтобы проверить работу в игре, откройте консоль (<code class="text-amber-400">~</code>) и напишите <code class="text-amber-400">exec autoexec</code>.</p>
+        </div>
+        <div class="card rounded-2xl p-6 space-y-2.5">
+          <h3 class="font-display text-xl font-bold text-amber-400 uppercase">2. Почему бинды могут слетать после перезахода</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">В CS2 настройки привязаны к облаку Steam Cloud. Обязательно добавьте в параметры запуска игры команду <code class="text-amber-400">+exec autoexec.cfg</code>, а в самом конце файла должна стоять строка <code class="text-white">host_writeconfig</code> (наш генератор добавляет её автоматически).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА 4: ПОЛНЫЙ ГАЙД ПО ОПТИМИЗАЦИИ FPS -->
+    <section id="section-fps" class="hidden space-y-6">
+      <div class="text-center space-y-2 pt-2">
+        <div class="text-[11px] uppercase tracking-[0.25em] text-amber-400 font-semibold">ПРОИЗВОДИТЕЛЬНОСТЬ // CS2TAP</div>
+        <h1 class="font-display text-4xl sm:text-5xl font-extrabold text-white uppercase leading-tight">
+          ОПТИМИЗАЦИЯ <span class="text-amber-400 drop-shadow-[0_0_20px_rgba(245,158,11,0.45)]">CS2</span> И БУСТ <span class="text-amber-400 drop-shadow-[0_0_20px_rgba(245,158,11,0.45)]">FPS</span>
+        </h1>
+        <p class="text-slate-300 text-sm max-w-2xl mx-auto">Подробный разбор параметров запуска Steam, настроек графики, видеокарты и Windows для стабильного фреймрейта.</p>
+      </div>
+
+
+      <!-- Генератор параметров запуска с расширенной герцовкой -->
+      <div class="card rounded-2xl p-6 space-y-4">
+        <div class="flex flex-wrap justify-between items-center gap-3">
+          <div>
+            <h2 class="font-display text-2xl font-bold text-amber-400 uppercase">1. Параметры запуска Steam</h2>
+            <p class="text-sm text-slate-300">ПКМ по CS2 в Steam → Свойства → Общие → Параметры запуска</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-sm text-slate-300">Герцовка монитора:</span>
+            <select id="inp-hz" onchange="buildLaunchCmd()" class="cs-select rounded-lg px-3 py-1.5 text-xs text-amber-400 font-bold">
+              <option value="60">60 Гц</option>
+              <option value="75">75 Гц</option>
+              <option value="120">120 Гц</option>
+              <option value="144" selected>144 Гц</option>
+              <option value="165">165 Гц</option>
+              <option value="240">240 Гц</option>
+              <option value="360">360 Гц</option>
+              <option value="540">540 Гц</option>
+            </select>
+          </div>
+        </div>
+        <div id="launch-opts-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+        <div class="flex gap-2 bg-black/70 p-2 rounded-xl border border-slate-800">
+          <input id="launch-cmd" type="text" readonly class="bg-transparent text-xs text-slate-300 w-full px-2 focus:outline-none font-mono" />
+          <button onclick="copyText('launch-cmd', this)" class="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-black font-semibold text-xs rounded-lg shrink-0"><span>Копировать</span></button>
+        </div>
+      </div>
+
+      <!-- Подробный разбор настроек графики внутри CS2 -->
+      <div class="card rounded-2xl p-6 space-y-4">
+        <h2 class="font-display text-2xl font-bold text-amber-400 uppercase">2. Подробная настройка графики внутри CS2 (Влияние на FPS)</h2>
+        <p class="text-sm text-slate-300">В CS2 большая часть нагрузки легла на видеокарту и шейдеры. Ниже — оптимальные настройки для максимального FPS без потери видимости врагов:</p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-slate-300 leading-relaxed">
+          <div class="bg-black/40 border border-slate-800 rounded-xl p-4 space-y-2.5">
+            <div>
+              <div class="flex justify-between font-semibold text-white"><span>Повышенный контраст игроков</span><span class="text-emerald-400">Вкл (-1% FPS)</span></div>
+              <p class="text-slate-400 mt-0.5">Добавляет тонкую светлую обводку вокруг силуэтов противников. Практически не нагружает ПК, но спасает в тёмных углах (например, на Inferno или Mirage).</p>
+            </div>
+            <div class="border-t border-slate-800/80 pt-2">
+              <div class="flex justify-between font-semibold text-white"><span>Режим сглаживания множественной выборкой</span><span class="text-amber-400">2x MSAA / Выкл (+15–25% FPS)</span></div>
+              <p class="text-slate-400 mt-0.5">Главный пожиратель видеопамяти. Если видеокарта уровня GTX 1050 / RX 560 и ниже — ставьте «Выкл» или CMAA2. На средних картах 2x MSAA убирает «лесенки» без сильной просадки.</p>
+            </div>
+            <div class="border-t border-slate-800/80 pt-2">
+              <div class="flex justify-between font-semibold text-white"><span>Общее качество теней</span><span class="text-emerald-400">Высокое (-5% FPS)</span></div>
+              <p class="text-slate-400 mt-0.5">Единственный параметр, который нельзя ставить на «Низкое» даже на слабом ПК: только на «Высоком» отрисовываются динамические тени от солнца и прожекторов, выдающие позицию врага до выхода из-за угла.</p>
+            </div>
+          </div>
+
+          <div class="bg-black/40 border border-slate-800 rounded-xl p-4 space-y-2.5">
+            <div>
+              <div class="flex justify-between font-semibold text-white"><span>Детализация моделей и текстур</span><span class="text-emerald-400">Низкое (+5% FPS)</span></div>
+              <p class="text-slate-400 mt-0.5">Снижает нагрузку на видеопамять (VRAM) и ускоряет загрузку карт, при этом скины оружия остаются чёткими.</p>
+            </div>
+            <div class="border-t border-slate-800/80 pt-2">
+              <div class="flex justify-between font-semibold text-white"><span>Детализация шейдеров и частиц</span><span class="text-emerald-400">Низкое (+10–20% FPS)</span></div>
+              <p class="text-slate-400 mt-0.5">Убирает резкие фризы и падение кадров в момент, когда рядом взрывается коктейль Молотова, дым или осколочная граната.</p>
+            </div>
+            <div class="border-t border-slate-800/80 pt-2">
+              <div class="flex justify-between font-semibold text-white"><span>FidelityFX Super Resolution (FSR)</span><span class="text-amber-400">Выкл / Качество (+20% FPS)</span></div>
+              <p class="text-slate-400 mt-0.5">Апскейлер изображения. На нормальном ПК лучше держать «Выключено» (иначе мылит дальние дистанции). Включайте в режим «Качество» только если FPS падает ниже герцовки монитора.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Структурированный разбор драйверов, Windows и кэша без сплошного текста -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs sm:text-sm text-slate-300">
+        <!-- Карточка 3: NVIDIA и AMD -->
+        <div class="card rounded-2xl p-5 space-y-3">
+          <h3 class="font-display text-lg font-bold text-amber-400 uppercase">3. Драйвер видеокарты</h3>
+          <div class="p-3 rounded-xl bg-black/45 border border-slate-800/90 space-y-1">
+            <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 uppercase">NVIDIA GPU</span>
+            <p class="text-xs text-slate-300 leading-relaxed">В профиле <code class="text-amber-400">cs2.exe</code> включите <em>Макс. производительность</em> и <em>Фильтрацию текстур: Высокая производительность</em>.</p>
+          </div>
+          <div class="p-3 rounded-xl bg-black/45 border border-slate-800/90 space-y-1">
+            <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 uppercase">AMD RADEON</span>
+            <p class="text-xs text-slate-300 leading-relaxed">В AMD Adrenalin включите <em>Radeon Anti-Lag</em>, отключите <em>Radeon Chill</em> и переведите фильтрацию в <em>«Производительность»</em>.</p>
+          </div>
+          <div class="p-3 rounded-xl bg-black/45 border border-slate-800/90 space-y-1">
+            <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 uppercase">СОВЕТ</span>
+            <p class="text-xs text-slate-300 leading-relaxed">Если в игре включён <em>NVIDIA Reflex</em>, в драйвере режим низкой задержки ставьте в «Выкл».</p>
+          </div>
+        </div>
+
+        <!-- Карточка 4: Windows -->
+        <div class="card rounded-2xl p-5 space-y-3">
+          <h3 class="font-display text-lg font-bold text-amber-400 uppercase">4. Настройка Windows</h3>
+          <div class="p-3 rounded-xl bg-black/45 border border-slate-800/90 space-y-1">
+            <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded bg-sky-500/20 text-sky-400 uppercase">CS2.EXE</span>
+            <p class="text-xs text-slate-300 leading-relaxed">ПКМ по <code class="text-amber-400">cs2.exe</code> → Совместимость → поставьте галочку <em>«Отключить оптимизацию во весь экран»</em>.</p>
+          </div>
+          <div class="p-3 rounded-xl bg-black/45 border border-slate-800/90 space-y-1">
+            <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 uppercase">ПИТАНИЕ И ИГРА</span>
+            <p class="text-xs text-slate-300 leading-relaxed">Активируйте <em>«Режим игры»</em> в параметрах Windows и схему питания <em>«Высокая производительность»</em>.</p>
+          </div>
+          <div class="p-3 rounded-xl bg-black/45 border border-slate-800/90 space-y-1">
+            <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 uppercase">ФОН И ОВЕРЛЕИ</span>
+            <p class="text-xs text-slate-300 leading-relaxed">Отключите аппаратное ускорение в Discord и браузере на ПК с 8–16 ГБ оперативной памяти.</p>
+          </div>
+        </div>
+
+        <!-- Карточка 5: Кэш и CFG -->
+        <div class="card rounded-2xl p-5 space-y-3">
+          <h3 class="font-display text-lg font-bold text-amber-400 uppercase">5. Кэш шейдеров и CFG</h3>
+          <div class="p-3 rounded-xl bg-black/45 border border-slate-800/90 space-y-1">
+            <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 uppercase">ЧИСТКА ФРИЗОВ</span>
+            <p class="text-xs text-slate-300 leading-relaxed">После патчей CS2 запустите <em>Очистку диска Windows</em> и удалите <em>«Кэш построителя текстур DirectX»</em>.</p>
+          </div>
+          <div class="p-3 rounded-xl bg-black/45 border border-slate-800/90 space-y-1">
+            <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 uppercase">УСТАРЕЛО В CS2</span>
+            <p class="text-xs text-slate-300 leading-relaxed">Флаги <code class="text-slate-400">-tickrate 128</code>, <code class="text-slate-400">-nojoy</code> и <code class="text-slate-400">cl_forcepreload 1</code> больше не работают — не добавляйте их.</p>
+          </div>
+          <div class="p-3 rounded-xl bg-black/45 border border-slate-800/90 space-y-1">
+            <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 uppercase">ПАПКА КОНФИГА</span>
+            <p class="text-xs text-slate-300 leading-relaxed">Кидайте <code class="text-amber-400">autoexec.cfg</code> строго в <code class="text-slate-400">...\game\csgo\cfg</code> и ставьте <code class="text-amber-400">+exec autoexec.cfg</code>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ВКЛАДКА 5: ИНСТРУМЕНТЫ (eDPI, ТЕСТ РЕАКЦИИ И ТРЕНИРОВКА РАСКИДОК) -->
+    <section id="section-tools" class="hidden space-y-6">
+      <div class="text-center space-y-2 pt-2">
+        <div class="text-[11px] uppercase tracking-[0.25em] text-amber-400 font-semibold">УТИЛИТЫ И ТРЕНИРОВКА // CS2TAP</div>
+        <h1 class="font-display text-4xl sm:text-5xl font-extrabold text-white uppercase leading-tight">
+          ИНСТРУМЕНТЫ И АИМ-ТРЕНИРОВКА <span class="text-amber-400 drop-shadow-[0_0_20px_rgba(245,158,11,0.45)]">CS2</span>
+        </h1>
+        <p class="text-slate-300 text-sm max-w-2xl mx-auto">Калькулятор eDPI, конструктор радара, 30-секундный аим-тренажёр и справочник урона оружия CS2.</p>
+      </div>
+
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Калькулятор eDPI и конвертер сенсы -->
+        <div class="lg:col-span-6 card rounded-2xl p-6 space-y-4">
+          <h2 class="font-display text-2xl font-bold text-amber-400 uppercase">Калькулятор eDPI и конвертер сенсы</h2>
+          <div class="grid grid-cols-3 gap-3">
+            <div>
+              <label class="block text-sm text-slate-300 mb-1">Игра</label>
+              <select id="inp-from-game" onchange="calcSensitivity()" class="cs-select w-full rounded-lg px-2.5 py-2 text-xs text-white font-semibold">
+                <option value="cs2">CS2</option>
+                <option value="valorant">Valorant</option>
+                <option value="apex">Apex Legends</option>
+                <option value="fortnite">Fortnite</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm text-slate-300 mb-1">DPI</label>
+              <div class="flex items-center bg-[#090b10] border border-amber-500/30 rounded-lg overflow-hidden">
+                <button type="button" onclick="stepInput('inp-dpi', -50, 100, 16000, 0)" class="px-2.5 py-2 text-amber-400 hover:bg-amber-500 hover:text-black font-bold text-sm transition">−</button>
+                <input id="inp-dpi" type="number" value="800" oninput="calcSensitivity()" style="border:none !important; box-shadow:none !important;" class="w-full text-center py-2 text-sm text-white font-mono">
+                <button type="button" onclick="stepInput('inp-dpi', 50, 100, 16000, 0)" class="px-2.5 py-2 text-amber-400 hover:bg-amber-500 hover:text-black font-bold text-sm transition">+</button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm text-slate-300 mb-1">Сенса</label>
+              <div class="flex items-center bg-[#090b10] border border-amber-500/30 rounded-lg overflow-hidden">
+                <button type="button" onclick="stepInput('inp-sens', -0.05, 0.05, 20, 2)" class="px-2.5 py-2 text-amber-400 hover:bg-amber-500 hover:text-black font-bold text-sm transition">−</button>
+                <input id="inp-sens" type="number" step="0.01" value="1.05" oninput="calcSensitivity()" style="border:none !important; box-shadow:none !important;" class="w-full text-center py-2 text-sm text-white font-mono">
+                <button type="button" onclick="stepInput('inp-sens', 0.05, 0.05, 20, 2)" class="px-2.5 py-2 text-amber-400 hover:bg-amber-500 hover:text-black font-bold text-sm transition">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-black/50 border border-slate-800 rounded-xl p-3">
+              <div class="text-[11px] text-slate-400">Сенса в CS2</div>
+              <div id="res-cs2-sens" class="text-xl font-bold text-amber-400">1.05</div>
+            </div>
+            <div class="bg-black/50 border border-slate-800 rounded-xl p-3">
+              <div class="text-[11px] text-slate-400">Твой eDPI</div>
+              <div id="res-edpi" class="text-xl font-bold text-white">840</div>
+            </div>
+          </div>
+
+          <div class="flex gap-2 bg-black/70 p-2 rounded-xl border border-slate-800">
+            <input id="sens-cmd" type="text" readonly class="bg-transparent text-xs text-slate-300 w-full px-2 focus:outline-none font-mono" />
+            <button onclick="copyText('sens-cmd', this)" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-black font-semibold text-xs rounded-lg shrink-0">
+              <span>Копировать</span>
+            </button>
+          </div>
+        </div>
+
+
+        <!-- Таблица чувствительности про-игроков CS2 -->
+        <div class="lg:col-span-6 card rounded-2xl p-6 space-y-3">
+          <div class="flex justify-between items-center">
+            <h2 class="font-display text-2xl font-bold text-amber-400 uppercase">Сенса и eDPI про-игроков</h2>
+            <span class="text-[11px] text-slate-400">Актуально 2026</span>
+          </div>
+          <div class="max-h-[290px] overflow-y-auto cs-scroll pr-1">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400 text-[11px] uppercase">
+                <th class="py-2 px-2">Игрок</th>
+                <th class="py-2 px-2">DPI</th>
+                <th class="py-2 px-2">Сенса</th>
+                <th class="py-2 px-2">eDPI</th>
+                <th class="py-2 px-2 text-right">Команда</th>
+              </tr>
+            </thead>
+              <tbody id="pro-sens-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Конфиг для тренировки гранат -->
+      <div class="card rounded-2xl p-6 space-y-3">
+        <h2 class="font-display text-2xl font-bold text-amber-400 uppercase">Конфиг для тренировки раскидок (1 строка в консоль)</h2>
+        <div class="flex gap-2 bg-black/70 p-2 rounded-xl border border-slate-800">
+          <input id="prac-command" type="text" readonly class="bg-transparent text-xs text-slate-300 w-full px-2 focus:outline-none font-mono" />
+          <button onclick="copyText('prac-command', this)" class="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-black font-semibold text-xs rounded-lg shrink-0">
+            <span>Копировать</span>
+          </button>
+        </div>
+      </div>
+            <!-- Конструктор радара CS2 и Мини-аим-тренажёр -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Настройщик радара -->
+        <div class="lg:col-span-6 card rounded-2xl p-6 space-y-4">
+          <h2 class="font-display text-2xl font-bold text-amber-400 uppercase">Конструктор радара CS2</h2>
+          <div class="flex flex-col sm:flex-row items-center gap-5">
+            <!-- Визуальная круглая миникарта -->
+            <div class="w-40 h-40 flex items-center justify-center shrink-0">
+              <div id="radar-outer-circle" style="width: 140px; height: 140px; clip-path: circle(50%);" class="rounded-full bg-[#090d14] border-2 border-amber-500/60 relative overflow-hidden flex items-center justify-center shadow-[0_0_20px_rgba(245,158,11,0.18)] transition-all duration-150">
+                <div id="radar-map-vis" class="w-16 h-16 rounded-md border border-slate-600/60 bg-slate-800/40 relative transition-transform duration-150">
+                  <div class="absolute inset-2.5 border border-slate-600/40"></div>
+                  <span class="radar-dot-vis absolute top-2 left-2.5 w-2 h-2 rounded-full bg-rose-500"></span>
+                  <span class="radar-dot-vis absolute bottom-2.5 right-2.5 w-2 h-2 rounded-full bg-sky-400"></span>
+                </div>
+                <div class="w-2.5 h-2.5 rotate-45 bg-amber-400 absolute z-10 shadow-[0_0_8px_#f59e0b]"></div>
+              </div>
+            </div>
+
+            <div class="w-full space-y-3 text-xs">
+              <div>
+                <div class="flex justify-between mb-1"><span>Масштаб карты (radar_scale)</span><span id="val-rad-scale" class="text-amber-400">0.45</span></div>
+                <input id="rad-scale" type="range" min="0.25" max="1" step="0.05" value="0.45" oninput="updateRadar()">
+              </div>
+              <div>
+                <div class="flex justify-between mb-1"><span>Размер радара (hud_scale)</span><span id="val-rad-hud" class="text-amber-400">1.15</span></div>
+                <input id="rad-hud" type="range" min="0.8" max="1.3" step="0.05" value="1.15" oninput="updateRadar()">
+              </div>
+              <div>
+                <div class="flex justify-between mb-1"><span>Размер иконок (icon_scale)</span><span id="val-rad-icon" class="text-amber-400">0.6</span></div>
+                <input id="rad-icon" type="range" min="0.4" max="1.0" step="0.1" value="0.6" oninput="updateRadar()">
+              </div>
+              <label class="flex items-center justify-between pt-1 cursor-pointer">
+                <span>Центрировать по игроку</span>
+                <input id="rad-center" type="checkbox" onchange="updateRadar()" class="cs-check">
+              </label>
+            </div>
+          </div>
+          <div class="flex gap-2 bg-black/70 p-2 rounded-xl border border-slate-800">
+            <input id="radar-cmd" type="text" readonly class="bg-transparent text-xs text-slate-300 w-full px-2 focus:outline-none font-mono" />
+            <button onclick="copyText('radar-cmd', this)" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-black font-semibold text-xs rounded-lg shrink-0"><span>Копировать</span></button>
+          </div>
+        </div>
+
+        <!-- Затемнение фона при разворачивании тренажёра -->
+        <div id="aim-modal-backdrop" onclick="toggleAimExpand()" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-40"></div>
+
+        <!-- Мини-аим-тренажёр 30 секунд -->
+        <div id="aim-card-wrapper" class="lg:col-span-6 card rounded-2xl p-6 flex flex-col justify-between space-y-3">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <h2 class="font-display text-2xl font-bold text-amber-400 uppercase">Разминка аима (30 сек)</h2>
+            <div class="flex items-center gap-3 text-xs font-mono">
+              <span>Время: <strong id="aim-time" class="text-amber-400">30с</strong></span>
+              <span>Хиты: <strong id="aim-hits" class="text-emerald-400">0</strong></span>
+              <span>Точность: <strong id="aim-acc" class="text-white">100%</strong></span>
+              <button onclick="toggleAimExpand()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-amber-500 hover:text-black text-[11px] font-sans font-semibold text-amber-400 border border-amber-500/30 transition">
+                <span id="aim-expand-text">Развернуть</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="aim-arena" onmousedown="registerAimMiss()" class="relative h-56 rounded-xl border border-slate-800 overflow-hidden select-none bg-cover bg-center"
+               style="background-image: linear-gradient(rgba(7,8,11,0.72), rgba(7,8,11,0.82)), url('img/mirage.jpg');">
+            <div id="aim-overlay" class="absolute inset-0 bg-black/75 backdrop-blur-sm flex flex-col items-center justify-center gap-3 p-4 text-center z-20">
+              <div id="aim-result-text" class="text-sm text-slate-200 font-semibold">Кликай по золотым мишеням как можно быстрее</div>
+              <button onclick="startAimTrainer()" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs uppercase tracking-wider transition neon-glow">Старт (30 сек)</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Справочник урона оружия и пробития брони CS2 -->
+      <div class="card rounded-2xl p-6 space-y-4">
+        <div class="flex flex-wrap justify-between items-center gap-3">
+          <div>
+            <h2 class="font-display text-2xl font-bold text-amber-400 uppercase">Таблица урона оружия и пробития брони</h2>
+            <p class="text-sm text-slate-300">Точные значения урона на средней дистанции с учётом бронежилета и каски</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5 bg-black/50 p-1 rounded-xl border border-slate-800 text-xs sm:text-sm">
+            <button id="wp-btn-all" onclick="renderWeaponsTable('Все', this)" class="wp-filter-btn px-3.5 py-1.5 rounded-lg bg-amber-500 text-black font-bold transition">Все</button>
+            <button onclick="renderWeaponsTable('Винтовки', this)" class="wp-filter-btn px-3.5 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 font-semibold transition">Винтовки</button>
+            <button onclick="renderWeaponsTable('Пистолеты', this)" class="wp-filter-btn px-3.5 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 font-semibold transition">Пистолеты</button>
+            <button onclick="renderWeaponsTable('ПП', this)" class="wp-filter-btn px-3.5 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 font-semibold transition">ПП</button>
+            <button onclick="renderWeaponsTable('Тяжёлое', this)" class="wp-filter-btn px-3.5 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 font-semibold transition">Тяжёлое</button>
+          </div>
+        </div>
+
+        <div class="h-[460px] overflow-y-auto cs-scroll pr-1">
+          <table class="w-full table-fixed text-left text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400 text-[11px] uppercase">
+                <th class="py-2.5 px-3 w-[18%]">Оружие</th>
+                <th class="py-2.5 px-3 w-[12%]">Класс</th>
+                <th class="py-2.5 px-3 w-[10%]">Цена</th>
+                <th class="py-2.5 px-3 w-[11%]">За килл</th>
+                <th class="py-2.5 px-3 w-[22%]">Голова (в каске)</th>
+                <th class="py-2.5 px-3 w-[17%]">Грудь (в броне)</th>
+                <th class="py-2.5 px-3 w-[10%] text-right">Пробитие</th>
+              </tr>
+            </thead>
+            <tbody id="weapons-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+    <!-- ВКЛАДКА 6: ВЕЧНОЗЕЛЁНЫЕ SEO-ГАЙДЫ И БАЗА ЗНАНИЙ CS2 -->
+    <section id="section-guides" class="hidden space-y-8">
+      
+      <div class="text-center space-y-2 pt-2">
+        <div class="text-[11px] uppercase tracking-[0.25em] text-amber-400 font-semibold">БАЗА ЗНАНИЙ // CS2TAP</div>
+        <h1 class="font-display text-4xl sm:text-5xl font-extrabold text-white uppercase leading-tight">
+          ГАЙДЫ, КОМАНДЫ И МЕХАНИКИ <span class="text-amber-400 drop-shadow-[0_0_20px_rgba(245,158,11,0.45)]">CS2</span>
+        </h1>
+        <p class="text-slate-300 text-sm max-w-2xl mx-auto">Подробные справочники по консольным командам, рейтингам Premier, экономике раундов и настройке звука.</p>
+      </div>
+      
+
+      <!-- Статья 1: Интерактивный справочник консольных команд -->
+      <article class="card rounded-2xl p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display text-2xl font-bold text-amber-400 uppercase">1. Справочник полезных консольных команд CS2</h2>
+            <p class="text-sm text-slate-300">Введи название команды или задачу (например: FPS, звук, тренировка, рука) — и скопируй нужную строку.</p>
+          </div>
+          <input id="cmd-search" type="text" oninput="renderConsoleCommands()" placeholder="Поиск по командам..." class="sm:w-64 bg-black/60 border border-slate-800 focus:border-amber-500/60 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none">
+        </div>
+        <div class="max-h-[340px] overflow-y-auto cs-scroll pr-1">
+          <table class="w-full table-fixed text-left">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400 text-[11px] uppercase">
+                <th class="py-2 px-3 w-[32%]">Команда</th>
+                <th class="py-2 px-3 w-[16%]">Раздел</th>
+                <th class="py-2 px-3 w-[39%]">Что делает в игре</th>
+                <th class="py-2 px-3 w-[13%] text-right">Действие</th>
+              </tr>
+            </thead>
+            <tbody id="console-cmds-tbody"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- Статья 2: Таблица рейтингов Premier (CSR) -->
+      <article class="card rounded-2xl p-6 space-y-4">
+        <div>
+          <h2 class="font-display text-2xl font-bold text-amber-400 uppercase">2. Таблица рейтингов Premier-режима CS2 (CSR)</h2>
+          <p class="text-sm text-slate-300 mt-1">В режиме Premier вместо привычных иконок используется числовой рейтинг CS Rating (CSR). Каждые 5 000 очков меняют цвет рамки вашего ранга:</p>
+        </div>
+        <div id="premier-ranks-container" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </article>
+      <!-- Статьи 3 и 4: Экономика раундов и Настройка звука/микрофона -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <article class="card rounded-2xl p-6 space-y-3 text-sm text-slate-300 leading-relaxed">
+          <h2 class="font-display text-2xl font-bold text-amber-400 uppercase">3. Как работает экономика раундов CS2</h2>
+          <p><strong class="text-white">Начальный капитал:</strong> в 1-м и 13-м раундах каждый игрок получает <span class="text-emerald-400 font-semibold">$800</span>. Победа в пистолетном раунде приносит <span class="text-emerald-400 font-semibold">$3250</span> (или $3500 за взрыв/разминирование C4), что позволяет во 2-м раунде купить пистолеты-пулемёты (MP9 / MAC-10) и полную броню.</p>
+          <p><strong class="text-white">Бонусы за серию поражений (Loss Bonus):</strong> при первом проигрыше команда получает <code class="text-amber-400">$1400</code>, далее за каждый следующий проигрыш подряд сумма растёт на $500: <code class="text-amber-400">$1900 → $2400 → $2900 → $3400</code> (максимум). При победе счётчик снижается на один уровень, а не сбрасывается в ноль.</p>
+          <p><strong class="text-white">Когда делать Эко, а когда Форс:</strong> если у команды меньше $2000 и низкий бонус поражений — выгоднее пропустить закуп (Eco), чтобы в следующем раунде выйти с винтовками, броней и полным набором гранат ($4100–$4800).</p>
+        </article>
+
+        <article class="card rounded-2xl p-6 space-y-3 text-sm text-slate-300 leading-relaxed">
+          <h2 class="font-display text-2xl font-bold text-amber-400 uppercase">4. Настройка микрофона и звука шагов в CS2</h2>
+          <p><strong class="text-white">Если тиммейты не слышат ваш микрофон:</strong> откройте в CS2 <em>Настройки → Звук</em> и переведите пункт <em>«Упрощённая обработка голоса» (Streamlined Push to Talk)</em> в положение <span class="text-amber-400 font-semibold">«Да»</span> — это убирает микрофризы при нажатии кнопки разговора. Проверьте также, что в оверлее Steam (Shift+Tab → Настройки → Голос) выбран правильный микрофон по умолчанию.</p>
+          <p><strong class="text-white">Чёткое позиционирование шагов:</strong> установите профиль эквалайзера <span class="text-white font-semibold">«Чёткий» (Crisp)</span>, <em>Изоляцию боковых каналов</em> на <code class="text-amber-400">60%</code>, а <em>Коррекцию перспективы</em> — на <span class="text-emerald-400 font-semibold">«Да»</span>. Отключите все программные «улучшайзеры» объёмного звука 7.1 в софте наушников, так как движок Source 2 сам строит бинауральный звук.</p>
+        </article>
+      </div>
+      <!-- Статья 5: Позиции (Callouts) на активных картах CS2 -->
+      <article id="guide-callouts" class="card rounded-2xl p-6 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display text-2xl font-bold text-amber-400 uppercase">5. Основные позиции (Callouts) на картах CS2</h2>
+            <p class="text-sm text-slate-300 mt-1">Выбери карту из соревновательного пула, чтобы изучить ключевые точки для коммуникации с командой:</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5 bg-black/50 p-1 rounded-xl border border-slate-800">
+            <button id="co-btn-mirage" onclick="renderCallouts('Mirage', this)" class="callout-map-btn px-3.5 py-1.5 rounded-lg bg-amber-500 text-black text-xs font-bold transition">Mirage</button>
+            <button onclick="renderCallouts('Dust 2', this)" class="callout-map-btn px-3.5 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 text-xs font-semibold transition">Dust 2</button>
+            <button onclick="renderCallouts('Inferno', this)" class="callout-map-btn px-3.5 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 text-xs font-semibold transition">Inferno</button>
+            <button onclick="renderCallouts('Ancient', this)" class="callout-map-btn px-3.5 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 text-xs font-semibold transition">Ancient</button>
+            <button onclick="renderCallouts('Anubis', this)" class="callout-map-btn px-3.5 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 text-xs font-semibold transition">Anubis</button>
+            <button onclick="renderCallouts('Nuke', this)" class="callout-map-btn px-3.5 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 text-xs font-semibold transition">Nuke</button>
+            <button onclick="renderCallouts('Train', this)" class="callout-map-btn px-3.5 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 text-xs font-semibold transition">Train</button>
+          </div>
+        </div>
+        <div id="callouts-grid-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+      </article>
+      <!-- Статья 6: Сравнение режимов игры CS2 -->
+      <article class="card rounded-2xl p-6 space-y-4">
+        <div>
+          <h2 class="font-display text-2xl font-bold text-amber-400 uppercase">6. Где играть в CS2: Premier, ММ или FACEIT?</h2>
+          <p class="text-sm text-slate-300 mt-1">Краткое сравнение основных соревновательных площадок, тикрейта и системы подбора матчей:</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-4 rounded-xl bg-black/45 border border-slate-800/90 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-display text-base font-bold text-white uppercase">Premier (Премьер)</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-400">ОФИЦИАЛЬНЫЙ</span>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">Основной рейтинговый режим CS2 со стадией банов карт (Pick/Ban) и общим числовым рейтингом CSR. Идеален для соло-игры и прогресса в глобальной таблице лидеров.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-black/45 border border-slate-800/90 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-display text-base font-bold text-white uppercase">Соревновательный (ММ)</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-500/20 text-sky-400">ПО КАРТАМ</span>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">Классический подбор с отдельным званием (от Серебра до Всемирной Элиты) на каждую конкретную карту. Подходит для отработки новой карты и игры с друзьями разного уровня.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-black/45 border border-slate-800/90 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-display text-base font-bold text-white uppercase">FACEIT (Фейсит)</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400">КИБЕРСПОРТ</span>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">Сторонняя лига с жёстким клиентским античитом, уровнями от 1 до 10 LVL и высокой дисциплиной игроков. Выбор тех, кто нацелен на серьёзную командную игру.</p>
+          </div>
+        </div>
+      </article>
+
+    </section>
+
+  </main>
+
+  <footer class="border-t border-amber-500/15 bg-[#090b10]/90 py-8 mt-14">
+    <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-slate-400">
+      <div class="text-center sm:text-left space-y-1">
+        <div class="font-semibold text-slate-200">© 2026 CS2TAP.RU — Все права защищены.</div>
+        <div class="text-xs text-slate-500">Информационно-инструментальный портал для игроков Counter-Strike 2. Не является официальным ресурсом Valve Corporation.</div>
+      </div>
+      <div class="flex flex-wrap justify-center gap-4 text-xs font-semibold text-slate-300">
+        <a href="crosshair.html" class="hover:text-amber-400 transition">Прицелы</a>
+        <a href="binds.html" class="hover:text-amber-400 transition">Конфиги</a>
+        <a href="fps.html" class="hover:text-amber-400 transition">Оптимизация</a>
+        <a href="tools.html" class="hover:text-amber-400 transition">Инструменты</a>
+        <a href="guides.html" class="hover:text-amber-400 transition">Гайды</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

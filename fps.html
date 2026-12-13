@@ -214,6 +214,9 @@
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @media (max-width: 768px) {
+      body::after, .bg-grid { opacity: 0.04 !important; }
+    }
   </style>
 <!-- Yandex.Metrika counter -->
 <script type="text/javascript">

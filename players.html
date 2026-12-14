@@ -166,6 +166,7 @@
       </div>
     </div>
   </footer>
+  <script src="players-db.js"></script>
   <script>
     const proPlayers = [
       { nick: 'donk', team: 'Team Spirit', role: 'Рифлер / Энтри', dpi: 800, sens: '1.25', edpi: 1000, res: '1280×960 (4:3)', code: 'cl_crosshairstyle 4; cl_crosshairsize 1; cl_crosshairthickness 0.5; cl_crosshairgap -4; cl_crosshairdot 0; cl_crosshaircolor 4;', url: 'donk', img: 'img/players/donk.webp' },
@@ -194,15 +195,15 @@
     function filterPlayers() {
       const q = document.getElementById('player-search').value.toLowerCase().trim();
       const grid = document.getElementById('players-grid');
-      const list = proPlayers.filter(function(p) {
-        const matchText = p.nick.toLowerCase().includes(q) || p.team.toLowerCase().includes(q);
-        const matchTab = currentFilter === 'ALL' || (currentFilter === 'PRO_PAGE' && p.url !== '');
+      const list = PLAYERS_DB.filter(function(p) {
+        const matchText = p.nick.toLowerCase().includes(q) || p.team.toLowerCase().includes(q) || p.ruName.toLowerCase().includes(q);
+        const matchTab = currentFilter === 'ALL' || (currentFilter === 'PRO_PAGE' && p.pageUrl !== '');
         return matchText && matchTab;
       });
 
       grid.innerHTML = list.map(function(p) {
-        const actionBtn = p.url
-          ? '<a href="' + p.url + '" class="flex-1 py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs text-center transition">Полный конфиг →</a>'
+        const actionBtn = p.pageUrl
+          ? '<a href="' + p.pageUrl + '" class="flex-1 py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs text-center transition">Полный конфиг →</a>'
           : '<a href="crosshair" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs text-center transition">В редактор →</a>';
 
         const initials = p.nick.slice(0, 2).toUpperCase();
@@ -229,7 +230,7 @@
           '</div>' +
           '<div class="flex gap-2">' +
             actionBtn +
-            '<button onclick="copyCode(\'' + p.code + '\', this)" class="py-2.5 px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 font-semibold text-xs transition">Код прицела</button>' +
+            '<button onclick="copyCode(\'' + (p.crosshair.code || getCrosshairCmd(p.crosshair)) + '\', this)" class="py-2.5 px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 font-semibold text-xs transition">Код прицела</button>' +
           '</div>' +
         '</div>';
       }).join('');

@@ -1,19 +1,27 @@
 // Актуальная база прицелов 13 про-игроков CS2 (конец 2026)
-const PRO_PRESETS = {
-  donk: { size: 1, thick: 0.5, gap: -4, dot: false, outline: false, color: '#00ffff' },
-  m0NESY: { size: 0.5, thick: 1, gap: -3, dot: true, outline: false, color: '#00ffff' },
-  s1mple: { size: 3, thick: 2, gap: 2, dot: false, outline: false, color: '#00ffff' },
-  ZywOo: { size: 1.5, thick: 1, gap: -3, dot: false, outline: false, color: '#00ff00' },
-  NiKo: { size: 1.5, thick: 0.5, gap: -3, dot: false, outline: false, color: '#00ff00' },
-  b1t: { size: 1.5, thick: 0.5, gap: -3, dot: false, outline: false, color: '#00ff00' },
-  ropz: { size: 4, thick: 1, gap: 2, dot: false, outline: false, color: '#00ff00' },
-  sh1ro: { size: 1, thick: 0.5, gap: -4, dot: false, outline: false, color: '#00ffff' },
-  jL: { size: 2, thick: 0.5, gap: -3, dot: false, outline: false, color: '#00ff00' },
-  flameZ: { size: 2, thick: 1, gap: -2, dot: false, outline: true, color: '#ffffff' },
-  broky: { size: 1.5, thick: 0.5, gap: -3, dot: false, outline: false, color: '#00ff00' },
-  frozen: { size: 1.5, thick: 1, gap: -3, dot: false, outline: false, color: '#00ffff' },
-  device: { size: 2, thick: 1, gap: -3, dot: false, outline: true, color: '#00ff00' }
-};
+const PRO_PRESETS = {};
+
+// Актуальная база DPI, чувствительности и eDPI 13 про-игроков CS2 (конец 2026)
+const PRO_SENS_LIST = [];
+
+if (typeof PLAYERS_DB !== 'undefined') {
+  PLAYERS_DB.forEach(function(p) {
+    PRO_PRESETS[p.nick] = {
+      size: p.crosshair.size,
+      thick: p.crosshair.thick,
+      gap: p.crosshair.gap,
+      dot: p.crosshair.dot,
+      outline: p.crosshair.outline,
+      color: p.crosshair.color
+    };
+    PRO_SENS_LIST.push({
+      name: p.nick,
+      dpi: p.dpi,
+      sens: parseFloat(p.sens),
+      edpi: p.edpi
+    });
+  });
+}
 
 // Фоны карт CS2 для окна предпросмотра
 const MAP_BACKGROUNDS = {
@@ -83,23 +91,6 @@ const LAUNCH_OPTIONS_LIST = [
 ];
 
 const SENS_MULTIPLIERS = { valorant: 3.181818, apex: 1.0, fortnite: 0.2525 };
-
-// Актуальная база DPI, чувствительности и eDPI 13 про-игроков CS2 (конец 2026)
-const PRO_SENS_LIST = [
-  { name: 'donk', dpi: 800, sens: 1.25, edpi: 1000 },
-  { name: 'm0NESY', dpi: 400, sens: 2.30, edpi: 920 },
-  { name: 's1mple', dpi: 400, sens: 3.09, edpi: 1236 },
-  { name: 'ZywOo', dpi: 400, sens: 2.00, edpi: 800 },
-  { name: 'NiKo', dpi: 400, sens: 1.35, edpi: 540 },
-  { name: 'b1t', dpi: 400, sens: 1.42, edpi: 568 },
-  { name: 'ropz', dpi: 400, sens: 1.77, edpi: 708 },
-  { name: 'sh1ro', dpi: 800, sens: 1.04, edpi: 832 },
-  { name: 'jL', dpi: 800, sens: 1.00, edpi: 800 },
-  { name: 'flameZ', dpi: 400, sens: 2.20, edpi: 880 },
-  { name: 'broky', dpi: 400, sens: 1.90, edpi: 760 },
-  { name: 'frozen', dpi: 400, sens: 2.15, edpi: 860 },
-  { name: 'device', dpi: 400, sens: 1.90, edpi: 760 }
-];
 
 const PRACTICE_COMMANDS = 'sv_cheats 1; bot_kick; mp_warmup_end; mp_freezetime 0; mp_roundtime_defuse 60; mp_buy_anywhere 1; mp_maxmoney 60000; mp_startmoney 60000; sv_infinite_ammo 1; ammo_grenade_limit_total 5; sv_grenade_trajectory_prac_pipreview 1; sv_showimpacts 1; mp_restartgame 1;';
 

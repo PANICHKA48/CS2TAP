@@ -29,7 +29,7 @@
         "name": "Какой код прицела у donk в CS2?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Актуальный код прицела Данила donk Крышковца в CS2: CSGO-Ld59G-92229-98222-98222-98222 (или через консольные команды: cl_crosshairsize 1; cl_crosshairthickness 0.5; cl_crosshairgap -4; cl_crosshairdot 0; cl_crosshaircolor 4)."
+          "text": "Прицел Данила donk Крышковца в CS2 настраивается через консоль командами: cl_crosshairstyle 4; cl_crosshairsize 1; cl_crosshairthickness 0.5; cl_crosshairgap -4; cl_crosshair_drawoutline 0; cl_crosshairdot 0; cl_crosshaircolor 4;"
         }
       },
       {
@@ -133,7 +133,8 @@
           m[i].l=1*new Date();
           for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
           k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
-      })(window, document,'script','https://yandex.ru', 'ym');
+      })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=115060324', 'ym');
+
       ym(115060324, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
   </script>
   <noscript><div><img src="https://yandex.ru" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
@@ -222,8 +223,8 @@
       </div>
 
       <div class="pt-5 border-t border-slate-800 flex flex-wrap items-center gap-3">
-        <button onclick="copyText('CSGO-Ld59G-92229-98222-98222-98222', this)" class="btn-shimmer px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs sm:text-sm transition neon-glow">
-          Скопировать код прицела donk
+        <button onclick="copyText('cl_crosshairstyle 4; cl_crosshairsize 1; cl_crosshairthickness 0.5; cl_crosshairgap -4; cl_crosshair_drawoutline 0; cl_crosshairdot 0; cl_crosshaircolor 4; cl_crosshairusealpha 1; cl_crosshairalpha 255;', this)" class="btn-shimmer px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs sm:text-sm transition neon-glow">
+          Скопировать прицел donk (команды)
         </button>
         <button onclick="downloadDonkCfg()" class="px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 font-semibold text-xs sm:text-sm transition">
           Скачать donk.cfg ↓
@@ -289,7 +290,7 @@
           <button onclick="copyText('cl_crosshairstyle 4; cl_crosshairsize 1; cl_crosshairthickness 0.5; cl_crosshairgap -4; cl_crosshair_drawoutline 0; cl_crosshairdot 0; cl_crosshaircolor 4; cl_crosshairusealpha 1; cl_crosshairalpha 255;', this)" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs transition">
             Копировать команды прицела
           </button>
-          <span class="text-xs text-slate-400 font-mono">Код импорта: <strong class="text-white">CSGO-Ld59G-92229-98222-98222-98222</strong></span>
+          <span class="text-xs text-slate-400">Вставляется в консоль CS2 (<code class="text-amber-400">~</code>) одной строкой</span>
         </div>
       </div>
     </section>
@@ -325,7 +326,7 @@
           <div class="py-2.5 flex justify-between"><span class="text-slate-400">NVIDIA Reflex</span><span class="font-mono font-semibold text-emerald-400">Вкл</span></div>
         </div>
       </div>
-    </div>
+    </section>
 
     <!-- Viewmodel и параметры запуска -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -403,11 +404,11 @@
       <div class="space-y-2.5">
         <details class="group rounded-xl bg-black/45 border border-slate-800/90 open:border-amber-500/40 transition" open>
           <summary class="flex items-center justify-between p-4 cursor-pointer list-none font-display text-sm font-bold text-amber-400 uppercase">
-            <span>Какой код прицела у donk в CS2?</span>
+            <span>Как настроить прицел donk в CS2 через консоль?</span>
             <span class="text-slate-400 group-open:rotate-180 transition-transform">▼</span>
           </summary>
           <div class="px-4 pb-4 text-sm text-slate-300 leading-relaxed border-t border-slate-800/60 pt-3">
-            Актуальный код прицела Данила Крышковца — <code class="text-amber-400">CSGO-Ld59G-92229-98222-98222-98222</code>. Это маленький статический голубой крестик без точки и обводки, который не перекрывает модельку соперника на дальних дистанциях.
+            Используйте консольные команды: <code class="text-amber-400">cl_crosshairstyle 4; cl_crosshairsize 1; cl_crosshairthickness 0.5; cl_crosshairgap -4; cl_crosshair_drawoutline 0; cl_crosshairdot 0; cl_crosshaircolor 4;</code>. Это маленький статический голубой крестик без точки и обводки, который не перекрывает голову соперника на дальних дистанциях.
           </div>
         </details>
 
@@ -462,6 +463,7 @@
       </div>
       <div class="flex flex-wrap justify-center gap-4 text-xs font-semibold text-slate-300">
         <a href="crosshair" class="hover:text-amber-400 transition">Прицелы</a>
+        <a href="players" class="hover:text-amber-400 transition">Про-игроки</a>
         <a href="binds" class="hover:text-amber-400 transition">Конфиги</a>
         <a href="fps" class="hover:text-amber-400 transition">Оптимизация</a>
         <a href="tools" class="hover:text-amber-400 transition">Инструменты</a>

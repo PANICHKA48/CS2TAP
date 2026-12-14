@@ -17,16 +17,7 @@ const PLAYERS_DB = [
     res: '1280×960',
     aspect: '4:3 Stretched',
     launch: '-freq 360 -novid -console +exec autoexec.cfg',
-    crosshair: {
-      code: '',
-      size: 1,
-      thick: 0.5,
-      gap: -4,
-      dot: false,
-      outline: false,
-      color: '#00ffff',
-      colorId: 4
-    },
+    crosshair: { code: '', size: 1, thick: 0.5, gap: -4, dot: false, outline: false, color: '#00ffff', colorId: 4 },
     gear: [
       { type: 'Игровая мышь', name: 'Logitech G Pro X Superlight 2', spec: 'Беспроводная • 60 г • 4000 Гц' },
       { type: 'Клавиатура', name: 'Logitech G Pro X TKL', spec: 'Механика • Без цифрового блока' },
@@ -51,16 +42,7 @@ const PLAYERS_DB = [
     res: '1280×960',
     aspect: '4:3 Stretched',
     launch: '-freq 540 -novid -console +exec autoexec.cfg',
-    crosshair: {
-      code: 'CSGO-oWw6o-42cfG-fB85a-biODv-BfyjN',
-      size: 0.5,
-      thick: 1,
-      gap: -3,
-      dot: true,
-      outline: false,
-      color: '#00ffff',
-      colorId: 4
-    },
+    crosshair: { code: 'CSGO-oWw6o-42cfG-fB85a-biODv-BfyjN', size: 0.5, thick: 1, gap: -3, dot: true, outline: false, color: '#00ffff', colorId: 4 },
     gear: [
       { type: 'Игровая мышь', name: 'Logitech G Pro X Superlight 2', spec: 'Беспроводная • 60 г • 2000 Гц' },
       { type: 'Клавиатура', name: 'Logitech G Pro X2 Rapid', spec: 'Магнитные свитчи • Rapid Trigger' },
@@ -85,16 +67,7 @@ const PLAYERS_DB = [
     res: '1280×960',
     aspect: '4:3 Stretched',
     launch: '-freq 360 -novid -console +exec autoexec.cfg',
-    crosshair: {
-      code: '',
-      size: 1,
-      thick: 0.5,
-      gap: -3,
-      dot: false,
-      outline: false,
-      color: '#00ffff',
-      colorId: 4
-    },
+    crosshair: { code: '', size: 1, thick: 0.5, gap: -3, dot: false, outline: false, color: '#00ffff', colorId: 4 },
     gear: []
   },
   {

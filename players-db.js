@@ -194,7 +194,7 @@ const PLAYERS_DB = [
     res: '1920×1080',
     aspect: '16:9 Native',
     launch: '-freq 360 -novid -console +exec autoexec.cfg',
-    crosshair: { code: '', ize: 2, thick: 0.5, gap: -2, dot: false, outline: false, color: '#00ff00', colorId: 1 },
+    crosshair: { code: '', size: 2, thick: 0.5, gap: -2, dot: false, outline: false, color: '#00ff00', colorId: 1 },
     gear: []
   },
   {

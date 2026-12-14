@@ -86,10 +86,10 @@ const PLAYERS_DB = [
     aspect: '4:3 Stretched',
     launch: '-freq 360 -novid -console +exec autoexec.cfg',
     crosshair: {
-      code: 'CS44tQrbM4sQHOtNe58UdB5kDcNfrmB2i2Ucr6d4eWmv9A',
-      size: 3,
-      thick: 2,
-      gap: 2,
+      code: '',
+      size: 1,
+      thick: 0.5,
+      gap: -3,
       dot: false,
       outline: false,
       color: '#00ffff',
@@ -134,7 +134,7 @@ const PLAYERS_DB = [
     res: '1152×864',
     aspect: '4:3 Stretched',
     launch: '-freq 360 -novid -console +exec autoexec.cfg',
-    crosshair: { code: '', size: 1.5, thick: 0.5, gap: -3, dot: false, outline: false, color: '#00ff00', colorId: 1 },
+    crosshair: { code: '', size: 1, thick: 0.5, gap: -4, dot: false, outline: false, color: '#00ff00', colorId: 1 },
     gear: []
   },
   {
@@ -154,7 +154,7 @@ const PLAYERS_DB = [
     res: '1280×960',
     aspect: '4:3 Stretched',
     launch: '-freq 360 -novid -console +exec autoexec.cfg',
-    crosshair: { code: '', size: 1.5, thick: 0.5, gap: -3, dot: false, outline: false, color: '#00ff00', colorId: 1 },
+    crosshair: { code: '', size: 1.5, thick: 0.5, gap: -3, dot: false, outline: true, color: '#00ff00', colorId: 1 },
     gear: []
   },
   {
@@ -174,7 +174,7 @@ const PLAYERS_DB = [
     res: '1280×960',
     aspect: '4:3 Stretched',
     launch: '-freq 360 -novid -console +exec autoexec.cfg',
-    crosshair: { code: '', size: 1, thick: 0.5, gap: -4, dot: false, outline: false, color: '#00ffff', colorId: 4 },
+    crosshair: { code: '', size: 1.5, thick: 0.5, gap: -3, dot: false, outline: false, color: '#00ffff', colorId: 4 },
     gear: []
   },
   {
@@ -194,7 +194,7 @@ const PLAYERS_DB = [
     res: '1920×1080',
     aspect: '16:9 Native',
     launch: '-freq 360 -novid -console +exec autoexec.cfg',
-    crosshair: { code: 'CSUxjvBKxbaTKG5sfdufqzDvzeAiATuveQmT6XFOvWmvAc', size: 4, thick: 1, gap: 2, dot: false, outline: false, color: '#00ff00', colorId: 1 },
+    crosshair: { code: '', ize: 2, thick: 0.5, gap: -2, dot: false, outline: false, color: '#00ff00', colorId: 1 },
     gear: []
   },
   {
@@ -214,7 +214,7 @@ const PLAYERS_DB = [
     res: '1280×960',
     aspect: '4:3 Stretched',
     launch: '-freq 360 -novid -console +exec autoexec.cfg',
-    crosshair: { code: '', size: 2, thick: 0.5, gap: -3, dot: false, outline: false, color: '#00ff00', colorId: 1 },
+    crosshair: { code: '', size: 2, thick: 1, gap: -3, dot: false, outline: false, color: '#00ff00', colorId: 1 },
     gear: []
   },
   {
@@ -254,7 +254,7 @@ const PLAYERS_DB = [
     res: '1280×960',
     aspect: '4:3 Stretched',
     launch: '-freq 360 -novid -console +exec autoexec.cfg',
-    crosshair: { code: '', size: 1.5, thick: 0.5, gap: -3, dot: false, outline: false, color: '#00ff00', colorId: 1 },
+    crosshair: { code: '', size: 1, thick: 1, gap: -3, dot: false, outline: false, color: '#00ff00', colorId: 1 },
     gear: []
   },
   {

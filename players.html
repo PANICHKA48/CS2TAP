@@ -163,18 +163,17 @@
       </div>
     </div>
   </footer>
-
   <script>
     const proPlayers = [
-      { nick: 'donk', team: 'Team Spirit', role: 'Рифлер / Энтри', dpi: 800, sens: '1.25', edpi: 1000, res: '1280×960 (4:3)', code: 'CSGO-Ld59G-92229-98222-98222-98222', url: 'donk' },
-      { nick: 'm0NESY', team: 'Team Falcons', role: 'Снайпер (AWP)', dpi: 400, sens: '2.30', edpi: 920, res: '1280×960 (4:3)', code: 'CSAEKdatyxyWi78fN5TjTKEMyJ3P59VHNqrVAW7yuKT4PF', url: 'm0nesy' },
-      { nick: 's1mple', team: 'BC.Game', role: 'Снайпер / Рифлер', dpi: 400, sens: '3.09', edpi: 1236, res: '1280×960 (4:3)', code: 'CSGO-OCf7F-52229-98222-98222-98222', url: '' },
-      { nick: 'ZywOo', team: 'Team Vitality', role: 'Снайпер / Рифлер', dpi: 400, sens: '2.00', edpi: 800, res: '1280×960 (4:3)', code: 'CSGO-Bx62B-92229-98222-98222-98222', url: '' },
-      { nick: 'NiKo', team: 'Team Falcons', role: 'Рифлер', dpi: 800, sens: '0.75', edpi: 600, res: '1152×864 (4:3)', code: 'CSGO-U749G-92229-98222-98222-98222', url: '' },
-      { nick: 'b1t', team: 'NAVI', role: 'Рифлер', dpi: 400, sens: '1.42', edpi: 568, res: '1280×960 (4:3)', code: 'CSGO-9O229-92229-98222-98222-98222', url: '' },
-      { nick: 'sh1ro', team: 'Team Spirit', role: 'Снайпер (AWP)', dpi: 800, sens: '1.04', edpi: 832, res: '1280×960 (4:3)', code: 'CSGO-66229-92229-98222-98222-98222', url: '' },
-      { nick: 'ropz', team: 'Team Vitality', role: 'Люркер / Рифлер', dpi: 400, sens: '1.77', edpi: 708, res: '1920×1080 (16:9)', code: 'CSGO-MM229-92229-98222-98222-98222', url: '' },
-      { nick: 'jL', team: 'NAVI', role: 'Рифлер', dpi: 800, sens: '1.00', edpi: 800, res: '1280×960 (4:3)', code: 'CSGO-72229-92229-98222-98222-98222', url: '' }
+      { nick: 'donk', team: 'Team Spirit', role: 'Рифлер / Энтри', dpi: 800, sens: '1.25', edpi: 1000, res: '1280×960 (4:3)', code: 'CSGO-Ld59G-92229-98222-98222-98222', url: 'donk', img: 'img/players/donk.webp' },
+      { nick: 'm0NESY', team: 'Team Falcons', role: 'Снайпер (AWP)', dpi: 400, sens: '2.30', edpi: 920, res: '1280×960 (4:3)', code: 'CSAEKdatyxyWi78fN5TjTKEMyJ3P59VHNqrVAW7yuKT4PF', url: 'm0nesy', img: 'img/players/m0nesy.webp' },
+      { nick: 's1mple', team: 'BC.Game', role: 'Снайпер / Рифлер', dpi: 400, sens: '3.09', edpi: 1236, res: '1280×960 (4:3)', code: 'CSGO-OCf7F-52229-98222-98222-98222', url: '', img: 'img/players/s1mple.webp' },
+      { nick: 'ZywOo', team: 'Team Vitality', role: 'Снайпер / Рифлер', dpi: 400, sens: '2.00', edpi: 800, res: '1280×960 (4:3)', code: 'CSGO-Bx62B-92229-98222-98222-98222', url: '', img: 'img/players/zywoo.webp' },
+      { nick: 'NiKo', team: 'Team Falcons', role: 'Рифлер', dpi: 800, sens: '0.75', edpi: 600, res: '1152×864 (4:3)', code: 'CSGO-U749G-92229-98222-98222-98222', url: '', img: 'img/players/niko.webp' },
+      { nick: 'b1t', team: 'NAVI', role: 'Рифлер', dpi: 400, sens: '1.42', edpi: 568, res: '1280×960 (4:3)', code: 'CSGO-9O229-92229-98222-98222-98222', url: '', img: 'img/players/b1t.webp' },
+      { nick: 'sh1ro', team: 'Team Spirit', role: 'Снайпер (AWP)', dpi: 800, sens: '1.04', edpi: 832, res: '1280×960 (4:3)', code: 'CSGO-66229-92229-98222-98222-98222', url: '', img: 'img/players/sh1ro.webp' },
+      { nick: 'ropz', team: 'Team Vitality', role: 'Люркер / Рифлер', dpi: 400, sens: '1.77', edpi: 708, res: '1920×1080 (16:9)', code: 'CSGO-MM229-92229-98222-98222-98222', url: '', img: 'img/players/ropz.webp' },
+      { nick: 'jL', team: 'NAVI', role: 'Рифлер', dpi: 800, sens: '1.00', edpi: 800, res: '1280×960 (4:3)', code: 'CSGO-72229-92229-98222-98222-98222', url: '', img: 'img/players/jl.webp' }
     ];
 
     let currentFilter = 'ALL';
@@ -202,14 +201,22 @@
           ? '<a href="' + p.url + '" class="flex-1 py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs text-center transition">Полный конфиг →</a>'
           : '<a href="crosshair" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs text-center transition">В редактор →</a>';
 
+        const initials = p.nick.slice(0, 2).toUpperCase();
+
         return '<div class="card card-lift rounded-2xl p-5 flex flex-col justify-between space-y-4">' +
-          '<div class="flex items-start justify-between gap-2">' +
-            '<div>' +
-              '<span class="text-[10px] font-mono text-amber-400 uppercase">' + p.team + '</span>' +
-              '<h2 class="font-display text-xl font-extrabold text-white mt-0.5">' + p.nick + '</h2>' +
-              '<span class="text-xs text-slate-400">' + p.role + '</span>' +
+          '<div class="flex items-start justify-between gap-3">' +
+            '<div class="flex items-center gap-3.5">' +
+              '<div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-amber-500/20 to-slate-900 border border-amber-500/35 overflow-hidden shrink-0 flex items-center justify-center relative">' +
+                '<img src="' + p.img + '" alt="Прицел и настройки ' + p.nick + ' в CS2" loading="lazy" class="w-full h-full object-cover object-top" onerror="this.style.display=\'none\'; this.nextElementSibling.style.display=\'flex\';">' +
+                '<span style="display:none;" class="w-full h-full items-center justify-center font-display font-extrabold text-amber-400 text-sm">' + initials + '</span>' +
+              '</div>' +
+              '<div>' +
+                '<span class="text-[10px] font-mono text-amber-400 uppercase">' + p.team + '</span>' +
+                '<h2 class="font-display text-xl font-extrabold text-white mt-0.5">' + p.nick + '</h2>' +
+                '<span class="text-xs text-slate-400 block">' + p.role + '</span>' +
+              '</div>' +
             '</div>' +
-            '<span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30">' + p.edpi + ' eDPI</span>' +
+            '<span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">' + p.edpi + ' eDPI</span>' +
           '</div>' +
           '<div class="grid grid-cols-3 gap-2 text-center text-xs bg-black/50 p-2.5 rounded-xl border border-slate-800">' +
             '<div><span class="text-slate-500 block text-[10px]">DPI</span><strong class="text-white font-mono">' + p.dpi + '</strong></div>' +
@@ -238,5 +245,7 @@
 
     filterPlayers();
   </script>
+
+  
 </body>
 </html>

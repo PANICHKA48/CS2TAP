@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Настройки и прицелы про-игроков CS2 (2026) — donk, m0NESY, s1mple, ZywOo | CS2TAP</title>
+  <meta name="description" content="Полная база настроек про-игроков CS2 в 2026 году: прицелы, DPI, чувствительность мыши, eDPI, разрешение экрана и готовые конфиги .cfg для скачивания." />
+  <link rel="canonical" href="https://cs2tap.ru" />
+  <script src="https://tailwindcss.com"></script>
+  <script src="https://unpkg.com"></script>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon.png" />
+  <link rel="shortcut icon" href="/img/favicon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon2.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="/favicon2.png" />
+  <meta property="og:site_name" content="CS2TAP" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Manrope', 'sans-serif'], display: ['Unbounded', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+  <style>
+    html { scrollbar-gutter: stable; overflow-anchor: none; }
+    body {
+      background-color: #06080d;
+      background-image:
+        radial-gradient(ellipse 85% 50% at 50% -8%, rgba(245, 158, 11, 0.26), transparent 68%),
+        radial-gradient(circle at 12% 35%, rgba(56, 189, 248, 0.08), transparent 45%),
+        radial-gradient(circle at 88% 75%, rgba(245, 158, 11, 0.10), transparent 50%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.4) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.4) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+      background-attachment: fixed;
+      color: #f1f5f9;
+      animation: gridDrift 28s linear infinite;
+    }
+    @keyframes gridDrift {
+      0% { background-position: 0 0, 0 0, 0 0, 0 0, 0 0; }
+      100% { background-position: 0 0, 0 0, 0 0, 44px 44px, 44px 44px; }
+    }
+    .card {
+      background: linear-gradient(165deg, rgba(26, 32, 46, 0.88) 0%, rgba(12, 15, 23, 0.95) 100%);
+      border: 1px solid rgba(245, 158, 11, 0.22);
+      border-top: 1px solid rgba(251, 191, 36, 0.48);
+      box-shadow: 0 18px 45px -12px rgba(0, 0, 0, 0.85), inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(14px);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover {
+      border-color: rgba(245, 158, 11, 0.45);
+      box-shadow: 0 22px 55px -12px rgba(0, 0, 0, 0.9), 0 0 28px -6px rgba(245, 158, 11, 0.22), inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+    }
+    .card-lift { transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease, box-shadow 0.22s ease; }
+    .card-lift:hover { transform: translateY(-4px); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @media (max-width: 768px) {
+      body {
+        background-image:
+          linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+          radial-gradient(circle at 18% 12%, rgba(245, 158, 11, 0.16) 0%, transparent 45%),
+          radial-gradient(circle at 82% 28%, rgba(16, 185, 129, 0.11) 0%, transparent 48%),
+          radial-gradient(circle at 50% 85%, rgba(59, 130, 246, 0.12) 0%, transparent 55%) !important;
+      }
+    }
+  </style>
+
+  <!-- Yandex.Metrika counter -->
+  <script type="text/javascript">
+      (function(m,e,t,r,i,k,a){
+          m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+          m[i].l=1*new Date();
+          for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+          k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+      })(window, document,'script','https://yandex.ru', 'ym');
+      ym(115060324, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+  </script>
+  <noscript><div><img src="https://yandex.ru" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+  <!-- /Yandex.Metrika counter -->
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <header class="border-b border-amber-500/20 bg-[#070910]/85 backdrop-blur-xl sticky top-0 z-50">
+    <div class="max-w-6xl mx-auto px-4 h-18 py-3 flex flex-wrap items-center justify-between gap-3">
+      <a href="/" class="flex items-center gap-3 cursor-pointer group select-none">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 p-[1.5px] shadow-[0_0_20px_rgba(245,158,11,0.35)] group-hover:shadow-[0_0_28px_rgba(245,158,11,0.6)] transition">
+          <div class="w-full h-full rounded-[10px] bg-[#090c14] flex items-center justify-center">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="8" stroke="#f59e0b" stroke-width="2" stroke-dasharray="10 4"/>
+              <path d="M12 2V6M12 18V22M2 12H6M18 12H22" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="12" cy="12" r="2" fill="#ffffff"/>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-display text-2xl font-extrabold tracking-wider text-white leading-none">CS2<span class="text-amber-400">TAP</span></span>
+            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">RU</span>
+          </div>
+          <span class="text-[9px] uppercase tracking-[0.28em] text-slate-400 font-semibold block mt-0.5">CYBER TOOLKIT</span>
+        </div>
+      </a>
+
+      <nav class="flex items-center gap-1 w-full sm:w-auto overflow-x-auto no-scrollbar whitespace-nowrap bg-slate-900/75 p-1.5 rounded-2xl border border-amber-500/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+        <a href="/" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-white/5 hover:text-white transition">Главная</a>
+        <a href="crosshair" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-white/5 hover:text-white transition">Прицелы</a>
+        <a href="players" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500 text-black transition">Про-игроки</a>
+        <a href="binds" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-white/5 hover:text-white transition">Бинды и Конфиг</a>
+        <a href="fps" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-white/5 hover:text-white transition">Оптимизация FPS</a>
+        <a href="tools" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-white/5 hover:text-white transition">Инструменты</a>
+        <a href="guides" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-white/5 hover:text-white transition">Гайды</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-8 flex-1 w-full space-y-8">
+    <div class="text-center space-y-2 pt-2">
+      <div class="text-[11px] uppercase tracking-[0.25em] text-amber-400 font-semibold">PRO SCENE DATABASE // CS2TAP</div>
+      <h1 class="font-display text-4xl sm:text-5xl font-extrabold text-white uppercase leading-tight">
+        ПРИЦЕЛЫ И НАСТРОЙКИ <span class="text-amber-400 drop-shadow-[0_0_20px_rgba(245,158,11,0.45)]">PRO-ИГРОКОВ</span> CS2
+      </h1>
+      <p class="text-slate-300 text-sm max-w-2xl mx-auto">
+        Актуальные прицелы, чувствительность мыши (DPI и eDPI), разрешение экрана и готовые конфиги лучших киберспортсменов мира.
+      </p>
+    </div>
+
+    <div class="card rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <input id="player-search" type="text" oninput="filterPlayers()" placeholder="Поиск по нику или команде (например: donk, m0NESY, Spirit, Falcons, s1mple)..." class="w-full sm:max-w-md bg-black/60 border border-slate-800 focus:border-amber-500/60 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none">
+      <div class="flex flex-wrap gap-1.5 text-xs">
+        <button onclick="setTeamFilter('ALL', this)" class="team-btn px-3 py-1.5 rounded-lg bg-amber-500 text-black font-bold transition">Все</button>
+        <button onclick="setTeamFilter('PRO_PAGE', this)" class="team-btn px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 font-semibold transition">С полным конфигом</button>
+      </div>
+    </div>
+
+    <div id="players-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+  </main>
+
+  <footer class="border-t border-amber-500/15 bg-[#090b10]/90 py-8 mt-14">
+    <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-slate-400">
+      <div class="text-center sm:text-left space-y-1">
+        <div class="font-semibold text-slate-200">© 2026 CS2TAP.RU — Все права защищены.</div>
+        <div class="text-xs text-slate-500">Информационно-инструментальный портал для игроков Counter-Strike 2. Не является официальным ресурсом Valve Corporation.</div>
+      </div>
+      <div class="flex flex-wrap justify-center gap-4 text-xs font-semibold text-slate-300">
+        <a href="crosshair" class="hover:text-amber-400 transition">Прицелы</a>
+        <a href="players" class="hover:text-amber-400 transition">Про-игроки</a>
+        <a href="binds" class="hover:text-amber-400 transition">Конфиги</a>
+        <a href="fps" class="hover:text-amber-400 transition">Оптимизация</a>
+        <a href="tools" class="hover:text-amber-400 transition">Инструменты</a>
+        <a href="guides" class="hover:text-amber-400 transition">Гайды</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const proPlayers = [
+      { nick: 'donk', team: 'Team Spirit', role: 'Рифлер / Энтри', dpi: 800, sens: '1.25', edpi: 1000, res: '1280×960 (4:3)', code: 'CSGO-Ld59G-92229-98222-98222-98222', url: 'donk' },
+      { nick: 'm0NESY', team: 'Team Falcons', role: 'Снайпер (AWP)', dpi: 400, sens: '2.30', edpi: 920, res: '1280×960 (4:3)', code: 'CSAEKdatyxyWi78fN5TjTKEMyJ3P59VHNqrVAW7yuKT4PF', url: 'm0nesy' },
+      { nick: 's1mple', team: 'BC.Game', role: 'Снайпер / Рифлер', dpi: 400, sens: '3.09', edpi: 1236, res: '1280×960 (4:3)', code: 'CSGO-OCf7F-52229-98222-98222-98222', url: '' },
+      { nick: 'ZywOo', team: 'Team Vitality', role: 'Снайпер / Рифлер', dpi: 400, sens: '2.00', edpi: 800, res: '1280×960 (4:3)', code: 'CSGO-Bx62B-92229-98222-98222-98222', url: '' },
+      { nick: 'NiKo', team: 'Team Falcons', role: 'Рифлер', dpi: 800, sens: '0.75', edpi: 600, res: '1152×864 (4:3)', code: 'CSGO-U749G-92229-98222-98222-98222', url: '' },
+      { nick: 'b1t', team: 'NAVI', role: 'Рифлер', dpi: 400, sens: '1.42', edpi: 568, res: '1280×960 (4:3)', code: 'CSGO-9O229-92229-98222-98222-98222', url: '' },
+      { nick: 'sh1ro', team: 'Team Spirit', role: 'Снайпер (AWP)', dpi: 800, sens: '1.04', edpi: 832, res: '1280×960 (4:3)', code: 'CSGO-66229-92229-98222-98222-98222', url: '' },
+      { nick: 'ropz', team: 'Team Vitality', role: 'Люркер / Рифлер', dpi: 400, sens: '1.77', edpi: 708, res: '1920×1080 (16:9)', code: 'CSGO-MM229-92229-98222-98222-98222', url: '' },
+      { nick: 'jL', team: 'NAVI', role: 'Рифлер', dpi: 800, sens: '1.00', edpi: 800, res: '1280×960 (4:3)', code: 'CSGO-72229-92229-98222-98222-98222', url: '' }
+    ];
+
+    let currentFilter = 'ALL';
+
+    function setTeamFilter(mode, btn) {
+      currentFilter = mode;
+      document.querySelectorAll('.team-btn').forEach(function(b) {
+        b.className = 'team-btn px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 font-semibold transition';
+      });
+      btn.className = 'team-btn px-3 py-1.5 rounded-lg bg-amber-500 text-black font-bold transition';
+      filterPlayers();
+    }
+
+    function filterPlayers() {
+      const q = document.getElementById('player-search').value.toLowerCase().trim();
+      const grid = document.getElementById('players-grid');
+      const list = proPlayers.filter(function(p) {
+        const matchText = p.nick.toLowerCase().includes(q) || p.team.toLowerCase().includes(q);
+        const matchTab = currentFilter === 'ALL' || (currentFilter === 'PRO_PAGE' && p.url !== '');
+        return matchText && matchTab;
+      });
+
+      grid.innerHTML = list.map(function(p) {
+        const actionBtn = p.url
+          ? '<a href="' + p.url + '" class="flex-1 py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs text-center transition">Полный конфиг →</a>'
+          : '<a href="crosshair" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs text-center transition">В редактор →</a>';
+
+        return '<div class="card card-lift rounded-2xl p-5 flex flex-col justify-between space-y-4">' +
+          '<div class="flex items-start justify-between gap-2">' +
+            '<div>' +
+              '<span class="text-[10px] font-mono text-amber-400 uppercase">' + p.team + '</span>' +
+              '<h2 class="font-display text-xl font-extrabold text-white mt-0.5">' + p.nick + '</h2>' +
+              '<span class="text-xs text-slate-400">' + p.role + '</span>' +
+            '</div>' +
+            '<span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30">' + p.edpi + ' eDPI</span>' +
+          '</div>' +
+          '<div class="grid grid-cols-3 gap-2 text-center text-xs bg-black/50 p-2.5 rounded-xl border border-slate-800">' +
+            '<div><span class="text-slate-500 block text-[10px]">DPI</span><strong class="text-white font-mono">' + p.dpi + '</strong></div>' +
+            '<div><span class="text-slate-500 block text-[10px]">Сенса</span><strong class="text-white font-mono">' + p.sens + '</strong></div>' +
+            '<div><span class="text-slate-500 block text-[10px]">Экран</span><strong class="text-white font-mono">' + p.res.split(' ')[0] + '</strong></div>' +
+          '</div>' +
+          '<div class="flex gap-2">' +
+            actionBtn +
+            '<button onclick="copyCode(\'' + p.code + '\', this)" class="py-2.5 px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 font-semibold text-xs transition">Код прицела</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function copyCode(code, btn) {
+      navigator.clipboard.writeText(code).then(function() {
+        const orig = btn.textContent;
+        btn.textContent = 'Готово ✓';
+        btn.classList.add('bg-emerald-500', 'text-black');
+        setTimeout(function() {
+          btn.textContent = orig;
+          btn.classList.remove('bg-emerald-500', 'text-black');
+        }, 1500);
+      });
+    }
+
+    filterPlayers();
+  </script>
+</body>
+</html>

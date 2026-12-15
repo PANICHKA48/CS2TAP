@@ -629,16 +629,29 @@ const ArenaGame = {
   }
 };
 
-// Облачный движок дуэлей 1 на 1 через Appwrite (вызовы только в лобби + ход боя)
+// Облачный движок дуэлей 1 на 1 через Appwrite (повторные вызовы + отмена)
 const AppwriteDuel = {
   roomId: null,
   isHost: false,
   pollId: null,
   lastMoveKey: '',
+  waitStartedAt: 0,
 
   startPolling() {
     clearInterval(this.pollId);
     this.pollId = setInterval(() => this.tickNetwork(), 900);
+  },
+
+  resetInviteState(msg) {
+    this.roomId = null;
+    this.isHost = false;
+    this.waitStartedAt = 0;
+    const btn = document.getElementById('btn-send-duel');
+    if (btn) {
+      btn.disabled = false;
+      btn.classList.remove('opacity-50', 'pointer-events-none');
+      btn.textContent = msg || 'Запустить дуэль 1×1';
+    }
   },
 
   async tickNetwork() {
@@ -646,7 +659,7 @@ const AppwriteDuel = {
     const base = CloudBridge.endpoint + '/databases/' + CloudBridge.dbId + '/collections';
     const myId = PLAYER_PROFILE.cs2tap_id;
 
-    // 1. Входящие приглашения проверяем ТОЛЬКО если мы в лобби (не в игре и не в комнате)
+    // 1. Входящие приглашения проверяем ТОЛЬКО в лобби (не в бою и не во время ожидания)
     if (!ArenaGame.active && !this.roomId) {
       try {
         const res = await fetch(base + '/invites/documents/' + myId, { headers: CloudBridge.headers() });
@@ -661,15 +674,26 @@ const AppwriteDuel = {
       return;
     }
 
-    // 2. Если мы ждём ответа друга или уже сражаемся — читаем комнату
+    // 2. Читаем состояние активной комнаты (ожидание ответа, отказ или ходы боя)
     if (this.roomId) {
+      if (this.isHost && !ArenaGame.active && (Date.now() - this.waitStartedAt > 25000)) {
+        this.resetInviteState('Время вышло • Вызвать снова');
+        return;
+      }
       try {
         const res = await fetch(base + '/rooms/documents/' + this.roomId, { headers: CloudBridge.headers() });
         if (!res.ok) return;
         const room = await res.json();
 
+        if (this.isHost && room.status === 'declined' && !ArenaGame.active) {
+          this.resetInviteState('Отклонено • Вызвать снова');
+          return;
+        }
         if (this.isHost && room.status === 'accepted' && !ArenaGame.active) {
+          this.resetInviteState('Запустить дуэль 1×1');
+          this.roomId = room.room_id;
           startBattleMode('p2p');
+          return;
         }
         if (room.last_move) {
           const mv = JSON.parse(room.last_move);
@@ -690,6 +714,7 @@ const AppwriteDuel = {
 
     this.roomId = 'duel_' + Date.now();
     this.isHost = true;
+    this.waitStartedAt = Date.now();
     const base = CloudBridge.endpoint + '/databases/' + CloudBridge.dbId + '/collections';
 
     await fetch(base + '/rooms/documents', {
@@ -730,6 +755,16 @@ const AppwriteDuel = {
     startBattleMode('p2p');
   },
 
+  async declineInvite(doc) {
+    if (!doc || !doc.room_id) return;
+    const url = CloudBridge.endpoint + '/databases/' + CloudBridge.dbId + '/collections/rooms/documents/' + doc.room_id;
+    await fetch(url, {
+      method: 'PATCH',
+      headers: CloudBridge.headers(),
+      body: JSON.stringify({ data: { status: 'declined' } })
+    }).catch(() => {});
+  },
+
   async sendMove(cardId, lvl, x, y) {
     if (!this.roomId) return;
     const url = CloudBridge.endpoint + '/databases/' + CloudBridge.dbId + '/collections/rooms/documents/' + this.roomId;
@@ -748,6 +783,29 @@ const AppwriteDuel = {
     }).catch(() => {});
   }
 };
+
+// Безопасный Fullscreen без чёрного экрана при выходе
+function toggleArenaFullscreen() {
+  const wrap = document.getElementById('arena-fullscreen-wrap');
+  if (!wrap) return;
+  const isNowFull = wrap.classList.toggle('arena-is-fullscreen');
+  document.body.style.overflow = isNowFull ? 'hidden' : '';
+  if (isNowFull && wrap.requestFullscreen) {
+    wrap.requestFullscreen().catch(() => {});
+  } else if (!isNowFull && document.fullscreenElement) {
+    document.exitFullscreen().catch(() => {});
+  }
+  setTimeout(() => ArenaGame.draw(), 80);
+}
+
+document.addEventListener('fullscreenchange', () => {
+  const wrap = document.getElementById('arena-fullscreen-wrap');
+  if (wrap && !document.fullscreenElement) {
+    wrap.classList.remove('arena-is-fullscreen');
+    document.body.style.overflow = '';
+    setTimeout(() => ArenaGame.draw(), 80);
+  }
+});
 
 
 function toggleArenaFullscreen() {

@@ -309,7 +309,7 @@
                 Оставь поле пустым и нажми «Создать», чтобы открыть комнату на свой ID, или впиши ID друга (например, <code class="text-amber-400">TAP-0000</code>):
               </p>
               <input id="friend-id-input" type="text" placeholder="TAP-XXXX" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 font-mono text-white uppercase focus:outline-none focus:border-sky-400">
-              <button onclick="startFriendDuel()" class="w-full py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-black font-display font-extrabold uppercase transition">
+              <button id="btn-send-duel" onclick="startFriendDuel()" class="w-full py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-black font-display font-extrabold uppercase transition">
                 Запустить дуэль 1×1
               </button>
             </div>
@@ -566,13 +566,14 @@
 
     function startFriendDuel() {
       const val = document.getElementById('friend-id-input').value.trim().toUpperCase();
-      const btn = document.querySelector('#modal-body-friends button');
+      const btn = document.getElementById('btn-send-duel');
       if (!val) return alert('Впиши ID друга (например, TAP-1111) или нажми на него в списке друзей!');
-      if (btn) btn.textContent = 'Отправка вызова ' + val + '...';
-
-      AppwriteDuel.sendInvite(val).then(() => {
-        if (btn) btn.textContent = 'Ждём ответа от ' + val + '...';
-      });
+      if (btn) {
+        btn.disabled = true;
+        btn.classList.add('opacity-50', 'pointer-events-none');
+        btn.textContent = 'Ждём ответа от ' + val + '...';
+      }
+      AppwriteDuel.sendInvite(val);
     }
 
     let pendingInviteDoc = null;
@@ -589,7 +590,10 @@
       const banner = document.getElementById('incoming-invite-banner');
       if (banner) banner.classList.add('hidden');
       if (accepted && pendingInviteDoc) {
+        closeLobbyModal();
         AppwriteDuel.acceptInvite(pendingInviteDoc);
+      } else if (!accepted && pendingInviteDoc) {
+        AppwriteDuel.declineInvite(pendingInviteDoc);
       }
       pendingInviteDoc = null;
     }

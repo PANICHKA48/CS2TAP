@@ -423,6 +423,14 @@ const ArenaGame = {
 
   finishMatch(isWin) {
     this.active = false;
+    if (this.mode === 'p2p' && AppwriteDuel.roomId && AppwriteDuel.isHost) {
+      const endUrl = CloudBridge.endpoint + '/databases/' + CloudBridge.dbId + '/collections/rooms/documents/' + AppwriteDuel.roomId;
+      fetch(endUrl, {
+        method: 'PATCH',
+        headers: CloudBridge.headers(),
+        body: JSON.stringify({ data: { status: isWin ? 'host_won' : 'guest_won' } })
+      }).catch(() => {});
+    }
     AppwriteDuel.roomId = null;
     const deltaCsr = isWin ? 28 : -16;
     const reward = isWin ? 150 : 35;
@@ -629,23 +637,26 @@ const ArenaGame = {
   }
 };
 
-// Облачный движок дуэлей 1 на 1 через Appwrite (повторные вызовы + отмена)
+// Облачный движок дуэлей 1 на 1 через Appwrite (очередь ходов без потерь + финал матча)
 const AppwriteDuel = {
   roomId: null,
   isHost: false,
   pollId: null,
-  lastMoveKey: '',
+  seenKeys: new Array(),
+  moveHistory: new Array(),
   waitStartedAt: 0,
 
   startPolling() {
     clearInterval(this.pollId);
-    this.pollId = setInterval(() => this.tickNetwork(), 900);
+    this.pollId = setInterval(() => this.tickNetwork(), 750);
   },
 
   resetInviteState(msg) {
     this.roomId = null;
     this.isHost = false;
     this.waitStartedAt = 0;
+    this.seenKeys = new Array();
+    this.moveHistory = new Array();
     const btn = document.getElementById('btn-send-duel');
     if (btn) {
       btn.disabled = false;
@@ -659,7 +670,7 @@ const AppwriteDuel = {
     const base = CloudBridge.endpoint + '/databases/' + CloudBridge.dbId + '/collections';
     const myId = PLAYER_PROFILE.cs2tap_id;
 
-    // 1. Входящие приглашения проверяем ТОЛЬКО в лобби (не в бою и не во время ожидания)
+    // 1. Входящие приглашения проверяем ТОЛЬКО в лобби
     if (!ArenaGame.active && !this.roomId) {
       try {
         const res = await fetch(base + '/invites/documents/' + myId, { headers: CloudBridge.headers() });
@@ -674,7 +685,7 @@ const AppwriteDuel = {
       return;
     }
 
-    // 2. Читаем состояние активной комнаты (ожидание ответа, отказ или ходы боя)
+    // 2. Читаем комнату (ожидание, отказ, очередь ходов или конец боя)
     if (this.roomId) {
       if (this.isHost && !ArenaGame.active && (Date.now() - this.waitStartedAt > 25000)) {
         this.resetInviteState('Время вышло • Вызвать снова');
@@ -690,31 +701,38 @@ const AppwriteDuel = {
           return;
         }
         if (this.isHost && room.status === 'accepted' && !ArenaGame.active) {
+          const rid = room.room_id;
           this.resetInviteState('Запустить дуэль 1×1');
-          this.roomId = room.room_id;
+          this.roomId = rid;
           this.isHost = true;
           startBattleMode('p2p');
           return;
         }
+        // Если хост завершил бой — синхронно завершаем бой у гостя
+        if (!this.isHost && ArenaGame.active && (room.status === 'host_won' || room.status === 'guest_won')) {
+          ArenaGame.finishMatch(room.status === 'guest_won');
+          return;
+        }
         if (room.last_move) {
-          const mv = JSON.parse(room.last_move);
-          if (mv.sender !== myId && mv.key !== this.lastMoveKey) {
-            this.lastMoveKey = mv.key;
-            const st = getCardStats(mv.cardId, mv.lvl || 1);
-            ArenaGame.spawnCard('enemy', st, mv.x, mv.y);
-          }
-          // Синхронизация HP башен от хоста к гостю (зеркально: вражеские <-> наши)
-          if (!this.isHost && mv.towers && ArenaGame.active) {
+          const packet = JSON.parse(room.last_move);
+          const list = Array.isArray(packet.moves) ? packet.moves : (packet.key ? new Array(packet) : new Array());
+          list.forEach(mv => {
+            if (mv.sender !== myId && !this.seenKeys.includes(mv.key)) {
+              this.seenKeys.push(mv.key);
+              const st = getCardStats(mv.cardId, mv.lvl || 1);
+              ArenaGame.spawnCard('enemy', st, mv.x, mv.y);
+            }
+          });
+          if (!this.isHost && packet.towers && ArenaGame.active) {
             const mapMirror = { en_A: 'my_B', en_B: 'my_A', en_Mid: 'my_Mid', my_A: 'en_B', my_B: 'en_A', my_Mid: 'en_Mid' };
             ArenaGame.towers.forEach(tw => {
               const hostTwId = mapMirror[tw.id];
-              if (hostTwId && typeof mv.towers[hostTwId] === 'number') {
-                tw.hp = mv.towers[hostTwId];
+              if (hostTwId && typeof packet.towers[hostTwId] === 'number') {
+                tw.hp = packet.towers[hostTwId];
               }
             });
           }
         }
-
       } catch (e) {}
     }
   },
@@ -725,9 +743,10 @@ const AppwriteDuel = {
     if (target === PLAYER_PROFILE.cs2tap_id) return alert('Нельзя вызвать самого себя!');
 
     this.roomId = 'duel_' + Date.now();
-    this.lastMoveKey = '';
     this.isHost = true;
     this.waitStartedAt = Date.now();
+    this.seenKeys = new Array();
+    this.moveHistory = new Array();
     const base = CloudBridge.endpoint + '/databases/' + CloudBridge.dbId + '/collections';
 
     await fetch(base + '/rooms/documents', {
@@ -758,8 +777,9 @@ const AppwriteDuel = {
 
   async acceptInvite(doc) {
     this.roomId = doc.room_id;
-    this.lastMoveKey = '';
     this.isHost = false;
+    this.seenKeys = new Array();
+    this.moveHistory = new Array();
     const url = CloudBridge.endpoint + '/databases/' + CloudBridge.dbId + '/collections/rooms/documents/' + this.roomId;
     await fetch(url, {
       method: 'PATCH',
@@ -782,17 +802,22 @@ const AppwriteDuel = {
   async sendMove(cardId, lvl, x, y) {
     if (!this.roomId) return;
     const url = CloudBridge.endpoint + '/databases/' + CloudBridge.dbId + '/collections/rooms/documents/' + this.roomId;
-    const twSnap = {};
-    if (this.isHost) {
-      ArenaGame.towers.forEach(t => { twSnap[t.id] = Math.round(t.hp); });
-    }
-    const payload = JSON.stringify({
+    this.moveHistory.push({
       sender: PLAYER_PROFILE.cs2tap_id,
       key: Math.random().toString(36).slice(2, 9),
       cardId: cardId,
       lvl: lvl,
       x: x,
-      y: y,
+      y: y
+    });
+    if (this.moveHistory.length > 8) this.moveHistory.shift();
+
+    const twSnap = {};
+    if (this.isHost) {
+      ArenaGame.towers.forEach(t => { twSnap[t.id] = Math.round(t.hp); });
+    }
+    const payload = JSON.stringify({
+      moves: this.moveHistory,
       towers: this.isHost ? twSnap : null
     });
     await fetch(url, {

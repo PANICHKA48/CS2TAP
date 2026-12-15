@@ -162,57 +162,144 @@
 
   <main class="max-w-6xl mx-auto px-3 sm:px-4 py-4 flex-1 w-full flex flex-col items-center justify-center">
 
-    <!-- Единое окно игры (на телефоне в Fullscreen занимает 100dvh без скролла) -->
-    <div id="arena-fullscreen-wrap" class="max-w-[460px] w-full card rounded-2xl p-2.5 sm:p-3 flex flex-col justify-between space-y-2.5">
+    <!-- Единое окно игры в стиле Brawl Stars / Clash Royale -->
+    <div id="arena-fullscreen-wrap" class="max-w-[460px] w-full card rounded-2xl p-2.5 sm:p-3 flex flex-col justify-between relative overflow-hidden">
 
-      <!-- 1. Верхний бар профиля CS2TAP ID + кнопки звука и Fullscreen -->
-      <div class="flex items-center justify-between gap-2 bg-black/75 px-3 py-2 rounded-xl border border-slate-800 text-xs shrink-0">
-        <div class="flex items-center gap-1.5 min-w-0">
-          <span id="ui-tap-id" class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-300 font-mono font-bold text-[11px]">TAP-0000</span>
-          <span id="ui-admin-badge" class="hidden px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-400/50 text-rose-300 font-bold text-[9px]">DEV</span>
-          <span id="ui-csr" class="font-mono font-bold text-white text-[11px] ml-1">1000 CSR</span>
-          <span id="ui-coins" class="font-mono font-bold text-emerald-400 text-[11px]">600 💰</span>
-        </div>
-        <div class="flex items-center gap-1 shrink-0">
-          <button onclick="toggleArenaSound(this)" title="Звук" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 text-xs transition">🔊</button>
-          <button onclick="toggleArenaFullscreen()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-amber-500 hover:text-black text-amber-400 font-bold text-[11px] border border-amber-500/30 transition">
-            ⛶ Экран
-          </button>
-        </div>
-      </div>
+      <!-- ЭКРАН 1: ГЛАВНОЕ ЛОББИ (по твоей схеме: верхний HUD, 4 кнопки справа, центр и 2 3D-кнопки снизу) -->
+      <div id="lobby-screen" class="relative h-[620px] flex-1 min-h-0 rounded-xl bg-gradient-to-b from-[#0f1624] via-[#0a0f18] to-[#070a11] border border-slate-800/90 p-3.5 flex flex-col justify-between overflow-hidden">
+        <!-- Фоновое золотое свечение по центру -->
+        <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,rgba(245,158,11,0.18),transparent_62%)]"></div>
 
-      <!-- 2. Вкладки главного меню игры (работают и в обычном, и в полноэкранном режиме) -->
-      <div class="grid grid-cols-3 gap-1.5 bg-black/60 p-1 rounded-xl border border-slate-800 text-xs shrink-0">
-        <button id="tab-btn-battle" onclick="switchGameTab('battle')" class="py-1.5 rounded-lg bg-amber-500 text-black font-bold transition">⚔️ Арена</button>
-        <button id="tab-btn-deck" onclick="switchGameTab('deck')" class="py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 font-semibold transition">🃏 Колода</button>
-        <button id="tab-btn-friends" onclick="switchGameTab('friends')" class="py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 font-semibold transition">👥 Друзья 1×1</button>
-      </div>
-
-      <!-- ВКЛАДКА 1: АРЕНА БОЯ -->
-      <div id="game-tab-battle" class="flex-1 flex flex-col justify-between space-y-2 min-h-0">
-        <!-- Поле боя Canvas -->
-        <div class="relative h-[560px] flex-1 min-h-0 rounded-xl border-2 border-slate-800 overflow-hidden bg-[#131c29]">
-          <canvas id="arena-canvas" onclick="onCanvasClick(event)" ontouchstart="onCanvasTouch(event)" class="w-full h-full block cursor-crosshair"></canvas>
-
-          <!-- Плавающий таймер сверху поверх карты -->
-          <div class="absolute top-2 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-black/75 border border-slate-700 font-display text-sm font-extrabold text-white pointer-events-none">
-            <span id="ui-timer">02:30</span>
+        <!-- Верхняя панель лобби: Баланс $ слева, Рейтинг CSR справа -->
+        <div class="relative z-10 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/75 border border-amber-500/35 shadow-lg">
+            <span class="w-5 h-5 rounded-full bg-amber-500 text-black font-extrabold text-xs flex items-center justify-center">$</span>
+            <span id="ui-coins" class="font-display font-extrabold text-white text-sm tracking-wide">600</span>
           </div>
 
-          <!-- Оверлей главного меню старта боя -->
-          <div id="arena-overlay" class="absolute inset-0 bg-black/82 backdrop-blur-sm z-20 flex flex-col items-center justify-center p-5 text-center space-y-3">
-            <div class="text-[10px] uppercase tracking-[0.25em] text-amber-400 font-bold">CS2TAP ARENA // TACTICAL CLASH</div>
-            <h1 id="arena-overlay-title" class="font-display text-2xl font-extrabold text-white uppercase">ГОТОВ К ДУЭЛИ?</h1>
-            <p id="arena-overlay-desc" class="text-xs text-slate-300 leading-relaxed max-w-xs">
-              Выбери карту игрока или гранату внизу и нажми на поле боя, чтобы отправить бойца через мост на вражеский плент.
-            </p>
-            <div class="flex flex-col sm:flex-row gap-2 w-full max-w-xs pt-1">
-              <button onclick="ArenaGame.initMatch('bot')" class="btn-shimmer flex-1 py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs uppercase tracking-wider transition shadow-lg">
-                ▶ В бой (Бот)
+          <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/75 border border-sky-500/35 shadow-lg">
+            <span class="text-[10px] font-bold uppercase text-sky-400">CSR:</span>
+            <span id="ui-csr" class="font-display font-extrabold text-white text-sm tracking-wide">1000</span>
+          </div>
+        </div>
+
+        <!-- Центр лобби + правая колонка из 4 квадратных кнопок (как на скетче) -->
+        <div class="relative z-10 flex-1 flex items-center justify-between my-3">
+          <!-- Центральная витрина арены и твоей колоды -->
+          <div class="flex-1 pr-2 flex flex-col items-center justify-center text-center space-y-3">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-[10px] font-mono text-amber-300">
+              <span id="ui-tap-id">TAP-0000</span>
+              <span id="ui-admin-badge" class="hidden px-1 rounded bg-rose-500 text-white font-bold text-[8px]">DEV</span>
+            </div>
+
+            <div>
+              <div class="text-[10px] uppercase tracking-[0.28em] text-slate-400 font-bold">TACTICAL ARENA</div>
+              <h1 id="arena-overlay-title" class="font-display text-2xl sm:text-3xl font-extrabold text-white uppercase leading-tight mt-0.5">
+                CS2 <span class="text-amber-400">CLASH</span>
+              </h1>
+              <p id="arena-overlay-desc" class="text-[11px] text-slate-300 mt-1.5 max-w-[240px] mx-auto leading-relaxed">
+                Собери пятёрку про-игроков, снеси вражеские пленты и забирай рейтинг CSR.
+              </p>
+            </div>
+
+            <!-- Мини-превью 4 главных карт игрока -->
+            <div id="lobby-preview-cards" class="flex items-center justify-center gap-1.5 pt-1"></div>
+          </div>
+
+          <!-- Правый вертикальный док из 4 стеклянных кнопок -->
+          <div class="flex flex-col gap-2.5 shrink-0">
+            <button onclick="openLobbyModal('deck')" title="Колода и прокачка" class="w-11 h-11 rounded-xl bg-slate-900/90 hover:bg-amber-500 text-amber-400 hover:text-black border border-amber-500/35 shadow-lg flex items-center justify-center transition">
+              <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+            </button>
+            <button onclick="openLobbyModal('profile')" title="Профиль и ID" class="w-11 h-11 rounded-xl bg-slate-900/90 hover:bg-amber-500 text-amber-400 hover:text-black border border-amber-500/35 shadow-lg flex items-center justify-center transition">
+              <i data-lucide="user" class="w-5 h-5"></i>
+            </button>
+            <button onclick="toggleArenaSound(this)" title="Звук" class="w-11 h-11 rounded-xl bg-slate-900/90 hover:bg-amber-500 text-amber-400 hover:text-black border border-amber-500/35 shadow-lg flex items-center justify-center transition">
+              <i data-lucide="volume-2" class="w-5 h-5"></i>
+            </button>
+            <button onclick="toggleArenaFullscreen()" title="На весь экран" class="w-11 h-11 rounded-xl bg-slate-900/90 hover:bg-amber-500 text-amber-400 hover:text-black border border-amber-500/35 shadow-lg flex items-center justify-center transition">
+              <i data-lucide="maximize-2" class="w-5 h-5"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Нижние две крупные 3D-кнопки в стиле Clash Royale / Brawl Stars -->
+        <div class="relative z-10 grid grid-cols-2 gap-2.5 pt-1">
+          <button onclick="startBattleMode('bot')" class="btn-shimmer py-3.5 px-3 rounded-2xl bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-black font-display font-extrabold text-xs sm:text-sm uppercase tracking-wide border-b-4 border-amber-700 active:translate-y-0.5 shadow-[0_8px_25px_rgba(245,158,11,0.35)] transition">
+            В БОЙ (БОТ)
+          </button>
+          <button onclick="openLobbyModal('friends')" class="btn-shimmer py-3.5 px-3 rounded-2xl bg-gradient-to-b from-sky-400 to-sky-500 hover:from-sky-300 hover:to-sky-400 text-black font-display font-extrabold text-xs sm:text-sm uppercase tracking-wide border-b-4 border-sky-700 active:translate-y-0.5 shadow-[0_8px_25px_rgba(56,189,248,0.3)] transition">
+            С ДРУГОМ
+          </button>
+        </div>
+
+        <!-- Всплывающая модалка внутри лобби (Колода / Профиль / Дуэль с другом) -->
+        <div id="lobby-modal" class="hidden absolute inset-0 bg-[#070a11]/95 backdrop-blur-md z-30 p-3.5 flex flex-col justify-between">
+          <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+            <h2 id="lobby-modal-title" class="font-display text-sm font-extrabold text-amber-400 uppercase">КОЛОДА</h2>
+            <button onclick="closeLobbyModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-rose-500 text-white font-bold text-xs flex items-center justify-center transition">✕</button>
+          </div>
+
+          <!-- Контент 1: Прокачка колоды -->
+          <div id="modal-body-deck" class="hidden flex-1 overflow-y-auto py-2.5 pr-1">
+            <div id="ui-deck-grid" class="grid grid-cols-2 gap-2"></div>
+          </div>
+
+          <!-- Контент 2: Профиль TAP-0000 -->
+          <div id="modal-body-profile" class="hidden flex-1 overflow-y-auto py-3 space-y-3 text-xs">
+            <div class="p-3 rounded-xl bg-black/70 border border-slate-800 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-slate-400">Твой CS2TAP ID:</span>
+                <strong id="modal-tap-id" class="font-mono text-amber-400 text-sm">TAP-0000</strong>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="copyMyTapId(this)" class="flex-1 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold">Скопировать ID</button>
+                <button onclick="promptAdminClaim()" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-slate-400 hover:text-amber-400">Ввести код</button>
+              </div>
+            </div>
+            <div class="p-3 rounded-xl bg-black/70 border border-slate-800 flex justify-between font-mono">
+              <span class="text-slate-400">Побед / Поражений:</span>
+              <strong id="ui-wl" class="text-white">0 / 0</strong>
+            </div>
+            <div class="p-3 rounded-xl bg-black/50 border border-slate-800 space-y-1 text-slate-400">
+              <div class="text-[10px] font-mono text-amber-400 uppercase">СКОРО В ЭТОМ МЕНЮ</div>
+              <div>• Тест «Угадай про-игрока по прицелу»</div>
+              <div>• Глобальный Топ-100 рейтинга CSR</div>
+            </div>
+          </div>
+
+          <!-- Контент 3: Дуэль 1 на 1 с другом -->
+          <div id="modal-body-friends" class="hidden flex-1 overflow-y-auto py-3 space-y-3 text-xs">
+            <div class="p-3.5 rounded-xl bg-black/70 border border-sky-500/30 space-y-2.5">
+              <div class="font-display text-sm font-bold text-white uppercase">Бросить вызов другу 1×1</div>
+              <p class="text-slate-400 leading-relaxed">
+                Оставь поле пустым и нажми «Создать», чтобы открыть комнату на свой ID, или впиши ID друга (например, <code class="text-amber-400">TAP-0000</code>):
+              </p>
+              <input id="friend-id-input" type="text" placeholder="TAP-XXXX" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 font-mono text-white uppercase focus:outline-none focus:border-sky-400">
+              <button onclick="startFriendDuel()" class="w-full py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-black font-display font-extrabold uppercase transition">
+                Запустить дуэль 1×1
               </button>
-              <button onclick="switchGameTab('friends')" class="py-3 px-4 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/40 font-bold text-xs uppercase transition">
-                👥 С другом
-              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ЭКРАН 2: САМА АРЕНА БОЯ (появляется после нажатия В БОЙ) -->
+      <div id="battle-screen" class="hidden flex-1 flex flex-col justify-between space-y-2 min-h-0">
+        <div class="relative h-[490px] flex-1 min-h-0 rounded-xl border-2 border-slate-800 overflow-hidden bg-[#131c29]">
+          <canvas id="arena-canvas" onclick="onCanvasClick(event)" ontouchstart="onCanvasTouch(event)" class="w-full h-full block cursor-crosshair"></canvas>
+
+          <!-- Таймер и мини-кнопки управления сверху поверх карты -->
+          <div class="absolute top-2 inset-x-2 flex items-center justify-between pointer-events-none">
+            <button onclick="exitBattleToLobby()" class="pointer-events-auto px-2.5 py-1 rounded-lg bg-black/75 border border-slate-700 text-[11px] font-bold text-slate-300 hover:text-white">
+              ← Лобби
+            </button>
+            <div class="px-3 py-0.5 rounded-full bg-black/75 border border-slate-700 font-display text-sm font-extrabold text-white">
+              <span id="ui-timer">02:30</span>
+            </div>
+            <div class="pointer-events-auto flex items-center gap-1">
+              <button onclick="toggleArenaSound(this)" class="px-2 py-1 rounded-lg bg-black/75 border border-slate-700 text-amber-400 text-xs">🔊</button>
+              <button onclick="toggleArenaFullscreen()" class="px-2 py-1 rounded-lg bg-black/75 border border-amber-500/40 text-amber-400 font-bold text-xs">⛶</button>
             </div>
           </div>
         </div>
@@ -240,51 +327,8 @@
         </div>
       </div>
 
-      <!-- ВКЛАДКА 2: КОЛОДА И ПРОКАЧКА КАРТ -->
-      <div id="game-tab-deck" class="hidden flex-1 overflow-y-auto pr-1 space-y-3 max-h-[540px]">
-        <div class="flex items-center justify-between text-xs px-1">
-          <span class="text-slate-300 font-semibold">Прокачка (+10% HP и урона за ур.)</span>
-          <span class="text-amber-400 font-mono">10 карт</span>
-        </div>
-        <div id="ui-deck-grid" class="grid grid-cols-2 gap-2"></div>
-      </div>
-
-      <!-- ВКЛАДКА 3: ПРОФИЛЬ CS2TAP ID, ДУЭЛЬ С ДРУГОМ И БУДУЩИЕ ТЕСТЫ -->
-      <div id="game-tab-friends" class="hidden flex-1 overflow-y-auto space-y-3 max-h-[540px] text-xs">
-        <div class="p-3.5 rounded-xl bg-black/60 border border-slate-800 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-slate-400">Твой личный CS2TAP ID:</span>
-            <div class="flex gap-1.5">
-              <button onclick="copyMyTapId(this)" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-amber-400 font-semibold">Копировать ID</button>
-              <button onclick="promptAdminClaim()" class="px-2 py-1 rounded bg-slate-900 text-slate-500 hover:text-white">Код</button>
-            </div>
-          </div>
-          <div class="flex justify-between text-slate-300 font-mono pt-1 border-t border-slate-800/80">
-            <span>Статистика побед / поражений:</span>
-            <strong id="ui-wl" class="text-white">0 / 0</strong>
-          </div>
-        </div>
-
-        <div class="p-3.5 rounded-xl bg-black/60 border border-sky-500/30 space-y-2.5">
-          <div class="font-display text-sm font-bold text-white uppercase">Дуэль 1 на 1 с другом</div>
-          <p class="text-slate-400 leading-relaxed">
-            Оставь поле пустым и нажми «Создать», чтобы открыть комнату на свой ID, или введи ID друга (например, <code class="text-amber-400">TAP-0000</code>) для подключения:
-          </p>
-          <div class="flex gap-2">
-            <input id="friend-id-input" type="text" placeholder="TAP-XXXX" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 font-mono text-white uppercase focus:outline-none focus:border-amber-400">
-            <button onclick="startFriendDuel()" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-black font-bold uppercase transition">Играть</button>
-          </div>
-        </div>
-
-        <div class="p-3.5 rounded-xl bg-black/50 border border-slate-800 space-y-1.5">
-          <span class="text-[10px] font-mono text-amber-400 uppercase">СКОРО НА АРЕНЕ CS2TAP</span>
-          <div class="text-slate-300">• Тест «Угадай про-игрока по прицелу и DPI»</div>
-          <div class="text-slate-300">• Генератор карточки твоего конфига для Telegram</div>
-          <div class="text-slate-300">• Глобальный Топ-100 игроков по рейтингу CSR</div>
-        </div>
-      </div>
-
     </div>
+
   </main>
 
 
@@ -309,6 +353,86 @@
   <script src="game-arena.js"></script>
   <script>
 
+    function toggleArenaSound(btn) {
+      ArenaSound.muted = !ArenaSound.muted;
+      btn.textContent = ArenaSound.muted ? '🔇' : '🔊';
+    }
+
+    function openLobbyModal(type) {
+      const modal = document.getElementById('lobby-modal');
+      const titles = { deck: 'КОЛОДА И ПРОКАЧКА', profile: 'ПРОФИЛЬ CS2TAP ID', friends: 'ДУЭЛЬ 1 НА 1' };
+      document.getElementById('lobby-modal-title').textContent = titles[type] || '';
+      ['deck', 'profile', 'friends'].forEach(k => {
+        const el = document.getElementById('modal-body-' + k);
+        if (el) el.classList.toggle('hidden', k !== type);
+      });
+      if (type === 'deck') renderDeckUpgrade();
+      if (type === 'profile') {
+        document.getElementById('modal-tap-id').textContent = PLAYER_PROFILE.cs2tap_id;
+        refreshProfileHeader();
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function closeLobbyModal() {
+      document.getElementById('lobby-modal').classList.add('hidden');
+    }
+
+    function startBattleMode(mode) {
+      closeLobbyModal();
+      document.getElementById('lobby-screen').classList.add('hidden');
+      document.getElementById('battle-screen').classList.remove('hidden');
+      ArenaGame.initMatch(mode);
+    }
+
+    function exitBattleToLobby() {
+      ArenaGame.active = false;
+      document.getElementById('battle-screen').classList.add('hidden');
+      document.getElementById('lobby-screen').classList.remove('hidden');
+      refreshProfileHeader();
+      renderLobbyPreviewCards();
+    }
+
+    function showMatchResult(isWin, deltaCsr, reward) {
+      exitBattleToLobby();
+      const sign = deltaCsr > 0 ? '+' : '';
+      document.getElementById('arena-overlay-title').textContent = isWin
+        ? 'ПОБЕДА! ' + sign + deltaCsr + ' CSR'
+        : 'ПОРАЖЕНИЕ ' + deltaCsr + ' CSR';
+      document.getElementById('arena-overlay-desc').textContent = 'Награда: +' + reward + ' $ • Баланс: ' + PLAYER_PROFILE.coins + ' $';
+    }
+
+    function renderLobbyPreviewCards() {
+      const box = document.getElementById('lobby-preview-cards');
+      if (!box) return;
+      box.innerHTML = '';
+      PLAYER_PROFILE.deck.slice(0, 4).forEach(cid => {
+        const st = getCardStats(cid);
+        const slot = document.createElement('div');
+        slot.className = 'w-12 h-14 rounded-xl bg-slate-900/90 border border-amber-500/35 p-1 flex flex-col items-center justify-between shadow-md';
+
+        const imgBox = document.createElement('div');
+        imgBox.className = 'w-8 h-8 rounded-lg bg-slate-800 overflow-hidden flex items-center justify-center text-xs font-bold text-amber-400';
+        if (st.img) {
+          const im = document.createElement('img');
+          im.src = st.img;
+          im.className = 'w-full h-full object-cover object-top';
+          imgBox.appendChild(im);
+        } else {
+          imgBox.textContent = st.name.slice(0, 2).toUpperCase();
+        }
+
+        const lvlTag = document.createElement('span');
+        lvlTag.className = 'text-[9px] font-mono text-amber-300 font-bold';
+        lvlTag.textContent = 'Ур.' + st.lvl;
+
+        slot.appendChild(imgBox);
+        slot.appendChild(lvlTag);
+        box.appendChild(slot);
+      });
+    }
+
+
     function switchGameTab(tabName) {
       ['battle', 'deck', 'friends'].forEach(name => {
         const panel = document.getElementById('game-tab-' + name);
@@ -327,9 +451,10 @@
 
     function refreshProfileHeader() {
       document.getElementById('ui-tap-id').textContent = PLAYER_PROFILE.cs2tap_id;
-      document.getElementById('ui-csr').textContent = PLAYER_PROFILE.csr + ' CSR';
-      document.getElementById('ui-coins').textContent = PLAYER_PROFILE.coins + ' 💰';
-      document.getElementById('ui-wl').textContent = PLAYER_PROFILE.wins + ' / ' + PLAYER_PROFILE.losses;
+      document.getElementById('ui-csr').textContent = PLAYER_PROFILE.csr;
+      document.getElementById('ui-coins').textContent = PLAYER_PROFILE.coins;
+      const wl = document.getElementById('ui-wl');
+      if (wl) wl.textContent = PLAYER_PROFILE.wins + ' / ' + PLAYER_PROFILE.losses;
       const badge = document.getElementById('ui-admin-badge');
       if (badge) badge.classList.toggle('hidden', !PLAYER_PROFILE.isAdmin);
     }
@@ -514,9 +639,10 @@
       claimAdminTap0000('PANICHKA');
     }
     refreshProfileHeader();
+    renderLobbyPreviewCards();
     renderDeckUpgrade();
     renderHandDock();
-    ArenaGame.draw();
+    if (typeof lucide !== 'undefined') lucide.createIcons();
   </script>
 </body>
 </html>

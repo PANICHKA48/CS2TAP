@@ -245,13 +245,39 @@
             <div id="ui-deck-grid" class="grid grid-cols-2 gap-2"></div>
           </div>
 
-          <!-- Контент 2: Профиль TAP-0000 -->
+          <!-- Контент 2: Профиль TAP-0000, смена ника и список друзей -->
           <div id="modal-body-profile" class="hidden flex-1 overflow-y-auto py-3 space-y-3 text-xs">
             <div class="p-3 rounded-xl bg-black/70 border border-slate-800 space-y-2">
               <div class="flex items-center justify-between">
                 <span class="text-slate-400">Твой CS2TAP ID:</span>
                 <strong id="modal-tap-id" class="font-mono text-amber-400 text-sm">TAP-0000</strong>
               </div>
+              <div class="flex gap-2">
+                <input id="profile-nick-input" type="text" maxlength="16" placeholder="Твой никнейм" class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-semibold focus:outline-none focus:border-amber-400">
+                <button onclick="saveMyNickname()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-bold">Сохранить</button>
+              </div>
+              <div class="flex gap-2 pt-1">
+                <button onclick="copyMyTapId(this)" class="flex-1 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold">Скопировать ID</button>
+                <button onclick="promptAdminClaim()" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-400 hover:text-amber-400">Код</button>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-black/70 border border-slate-800 flex justify-between font-mono">
+              <span class="text-slate-400">Побед / Поражений:</span>
+              <strong id="ui-wl" class="text-white">0 / 0</strong>
+            </div>
+
+            <!-- Кнопка и список сохранённых друзей -->
+            <div class="p-3 rounded-xl bg-black/70 border border-sky-500/30 space-y-2">
+              <div class="font-display text-xs font-bold text-sky-400 uppercase">Мои друзья (быстрый вызов)</div>
+              <div class="flex gap-1.5">
+                <input id="add-friend-input" type="text" placeholder="Введи TAP-XXXX" class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 font-mono text-white uppercase focus:outline-none focus:border-sky-400">
+                <button onclick="addFriendById()" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-black font-bold">+ Добавить</button>
+              </div>
+              <div id="friends-list-box" class="space-y-1.5 pt-1"></div>
+            </div>
+          </div>
+
               <div class="flex gap-2">
                 <button onclick="copyMyTapId(this)" class="flex-1 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold">Скопировать ID</button>
                 <button onclick="promptAdminClaim()" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-slate-400 hover:text-amber-400">Ввести код</button>
@@ -364,9 +390,64 @@
       if (type === 'deck') renderDeckUpgrade();
       if (type === 'profile') {
         document.getElementById('modal-tap-id').textContent = PLAYER_PROFILE.cs2tap_id;
+        document.getElementById('profile-nick-input').value = PLAYER_PROFILE.nickname || '';
         refreshProfileHeader();
+        renderFriendsList();
       }
       modal.classList.remove('hidden');
+    }
+    function saveMyNickname() {
+      const inp = document.getElementById('profile-nick-input');
+      const val = (inp.value || '').trim();
+      if (!val) return;
+      PLAYER_PROFILE.nickname = val;
+      CloudBridge.saveProfile(PLAYER_PROFILE);
+      alert('Никнейм обновлён: ' + val);
+    }
+
+    function addFriendById() {
+      const inp = document.getElementById('add-friend-input');
+      const fid = (inp.value || '').trim().toUpperCase();
+      if (!fid.startsWith('TAP-') || fid.length < 8) {
+        alert('Введи корректный ID в формате TAP-XXXX');
+        return;
+      }
+      if (!PLAYER_PROFILE.friends) PLAYER_PROFILE.friends = new Array();
+      if (!PLAYER_PROFILE.friends.includes(fid)) {
+        PLAYER_PROFILE.friends.push(fid);
+        CloudBridge.saveProfile(PLAYER_PROFILE);
+      }
+      inp.value = '';
+      renderFriendsList();
+    }
+
+    function renderFriendsList() {
+      const box = document.getElementById('friends-list-box');
+      if (!box) return;
+      box.innerHTML = '';
+      const list = PLAYER_PROFILE.friends || new Array();
+      if (list.length === 0) {
+        box.textContent = 'Список друзей пока пуст.';
+        return;
+      }
+      list.forEach(fid => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between bg-slate-900/90 px-2.5 py-1.5 rounded-lg border border-slate-800';
+        const tag = document.createElement('span');
+        tag.className = 'font-mono font-bold text-white';
+        tag.textContent = fid;
+        const btn = document.createElement('button');
+        btn.className = 'px-2.5 py-1 rounded bg-sky-500 hover:bg-sky-400 text-black font-bold text-[11px]';
+        btn.textContent = '⚔️ Вызвать';
+        btn.onclick = () => {
+          openLobbyModal('friends');
+          document.getElementById('friend-id-input').value = fid;
+          startFriendDuel();
+        };
+        row.appendChild(tag);
+        row.appendChild(btn);
+        box.appendChild(row);
+      });
     }
 
     function closeLobbyModal() {

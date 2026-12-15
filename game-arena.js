@@ -255,7 +255,7 @@ const ArenaGame = {
       hp: st.hp,
       maxHp: st.hp,
       dmg: st.dmg,
-      range: 0.13 + st.range * 0.065,
+      range: 0.11 + st.range * 0.045,
       speed: st.speed * 0.065,
       atkCd: 0,
       stun: 0,
@@ -297,7 +297,7 @@ const ArenaGame = {
     this.towers.forEach(tw => {
       if (tw.hp <= 0) return;
       if (tw.cd > 0) { tw.cd -= dt; return; }
-      let closest = null, bestD = 0.23;
+      let closest = null, bestD = 0.27;
       this.units.forEach(u => {
         if (u.owner !== tw.owner && u.hp > 0) {
           const d = Math.hypot(u.x - tw.x, u.y - tw.y);
@@ -728,8 +728,10 @@ const AppwriteDuel = {
               // Удаляем прочитанный ход из базы, чтобы не было дублей
               fetch(base + '/rooms/documents/' + d.$id, { method: 'DELETE', headers: CloudBridge.headers() }).catch(() => {});
 
-              const st = getCardStats(mv.c, mv.l || 1);
-              ArenaGame.spawnCard('enemy', st, mv.x, mv.y);
+              if (mv.c) {
+                const st = getCardStats(mv.c, mv.l || 1);
+                ArenaGame.spawnCard('enemy', st, mv.x, mv.y);
+              }
 
               if (!this.isHost && ArenaGame.active) {
                 if (typeof mv.t === 'number') ArenaGame.timer = mv.t;
@@ -744,6 +746,13 @@ const AppwriteDuel = {
             }
           }
         });
+        // Каждые ~2.1 сек хост синхронизирует таймер и HP башен, даже если никто не ставит карты
+        if (this.isHost && ArenaGame.active) {
+          this.syncCounter = (this.syncCounter || 0) + 1;
+          if (this.syncCounter % 3 === 0) {
+            this.sendMove('', 1, 0, 0);
+          }
+        }
       } catch (e) {}
     }
   },

@@ -130,6 +130,7 @@ function claimAdminTap0000(secretCode) {
 
 // Расчёт характеристик карты с учётом её уровня прокачки (+10% за уровень)
 function getCardStats(cardId, level) {
+  if (!GAME_CARDS_DB[cardId]) return null;
   const base = GAME_CARDS_DB[cardId];
   const lvl = level || (PLAYER_PROFILE.cardsLevel[cardId] || 1);
   const mult = 1 + (lvl - 1) * 0.10;

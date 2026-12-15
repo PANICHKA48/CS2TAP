@@ -632,25 +632,44 @@ const P2PDuel = {
   peer: null,
   conn: null,
   roomCode: '',
-  initPeer(onReady) {
-    if (typeof Peer === 'undefined') return;
-    if (this.peer) { if (onReady) onReady(this.roomCode); return; }
+  initPeer(onReady, onError) {
+    if (typeof Peer === 'undefined') {
+      if (onError) onError('Библиотека P2P не загрузилась. Обнови страницу.');
+      return;
+    }
+    if (this.peer && !this.peer.destroyed) {
+      if (onReady) onReady(this.roomCode);
+      return;
+    }
     const shortId = 'cs2tap-' + PLAYER_PROFILE.cs2tap_id.toLowerCase();
-    this.peer = new Peer(shortId);
-    this.peer.on('open', id => { this.roomCode = id; if (onReady) onReady(id); });
+    this.peer = new Peer(shortId, {
+      config: {
+        iceServers: [
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'stun:stun1.l.google.com:19302' }
+        ]
+      }
+    });
+    this.peer.on('open', id => {
+      this.roomCode = id;
+      if (onReady) onReady(id);
+    });
+    this.peer.on('error', err => {
+      if (onError) onError(err.type || 'Ошибка сети');
+    });
     this.peer.on('connection', connection => {
       this.conn = connection;
       this.bindEvents(false);
-      startBattleMode('p2p')
+      startBattleMode('p2p');
     });
   },
-  joinFriend(friendTapId) {
+  joinFriend(friendTapId, onError) {
     const clean = (friendTapId || '').trim().toLowerCase();
     const target = clean.startsWith('cs2tap-') ? clean : 'cs2tap-' + clean;
     this.initPeer(() => {
-      this.conn = this.peer.connect(target);
+      this.conn = this.peer.connect(target, { reliable: true });
       this.bindEvents(true);
-    });
+    }, onError);
   },
   bindEvents(isGuest) {
     if (!this.conn) return;

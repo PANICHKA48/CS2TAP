@@ -692,6 +692,7 @@ const AppwriteDuel = {
         if (this.isHost && room.status === 'accepted' && !ArenaGame.active) {
           this.resetInviteState('Запустить дуэль 1×1');
           this.roomId = room.room_id;
+          this.isHost = true;
           startBattleMode('p2p');
           return;
         }
@@ -702,7 +703,18 @@ const AppwriteDuel = {
             const st = getCardStats(mv.cardId, mv.lvl || 1);
             ArenaGame.spawnCard('enemy', st, mv.x, mv.y);
           }
+          // Синхронизация HP башен от хоста к гостю (зеркально: вражеские <-> наши)
+          if (!this.isHost && mv.towers && ArenaGame.active) {
+            const mapMirror = { en_A: 'my_B', en_B: 'my_A', en_Mid: 'my_Mid', my_A: 'en_B', my_B: 'en_A', my_Mid: 'en_Mid' };
+            ArenaGame.towers.forEach(tw => {
+              const hostTwId = mapMirror[tw.id];
+              if (hostTwId && typeof mv.towers[hostTwId] === 'number') {
+                tw.hp = mv.towers[hostTwId];
+              }
+            });
+          }
         }
+
       } catch (e) {}
     }
   },
@@ -768,13 +780,18 @@ const AppwriteDuel = {
   async sendMove(cardId, lvl, x, y) {
     if (!this.roomId) return;
     const url = CloudBridge.endpoint + '/databases/' + CloudBridge.dbId + '/collections/rooms/documents/' + this.roomId;
+    const twSnap = {};
+    if (this.isHost) {
+      ArenaGame.towers.forEach(t => { twSnap[t.id] = Math.round(t.hp); });
+    }
     const payload = JSON.stringify({
       sender: PLAYER_PROFILE.cs2tap_id,
       key: Math.random().toString(36).slice(2, 9),
       cardId: cardId,
       lvl: lvl,
       x: x,
-      y: y
+      y: y,
+      towers: this.isHost ? twSnap : null
     });
     await fetch(url, {
       method: 'PATCH',
@@ -806,13 +823,3 @@ document.addEventListener('fullscreenchange', () => {
     setTimeout(() => ArenaGame.draw(), 80);
   }
 });
-
-
-function toggleArenaFullscreen() {
-  const wrap = document.getElementById('arena-fullscreen-wrap');
-  if (!wrap) return;
-  const isNowFull = wrap.classList.toggle('arena-is-fullscreen');
-  document.body.style.overflow = isNowFull ? 'hidden' : '';
-  if (isNowFull && wrap.requestFullscreen) wrap.requestFullscreen().catch(() => {});
-  else if (!isNowFull && document.fullscreenElement) document.exitFullscreen().catch(() => {}); 
-}

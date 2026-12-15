@@ -84,12 +84,16 @@
       display: flex !important;
       flex-direction: column !important;
       align-items: center !important;
-      justify-content: space-between !important;
+      justify-content: center !important;
     }
-    #arena-fullscreen-wrap:fullscreen > div,
-    #arena-fullscreen-wrap.arena-is-fullscreen > div {
+    #arena-fullscreen-wrap:fullscreen > div:not(.hidden),
+    #arena-fullscreen-wrap.arena-is-fullscreen > div:not(.hidden) {
       width: 100% !important;
       max-width: 460px !important;
+      height: 100% !important;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: space-between !important;
     }
     #arena-canvas {
       width: 100%;
@@ -468,6 +472,8 @@
 
     function startBattleMode(mode) {
       closeLobbyModal();
+      const banner = document.getElementById('incoming-invite-banner');
+      if (banner) banner.classList.add('hidden');
       document.getElementById('lobby-screen').classList.add('hidden');
       document.getElementById('battle-screen').classList.remove('hidden');
       ArenaGame.initMatch(mode);

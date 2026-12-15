@@ -509,14 +509,15 @@
             </div>
           </div>
 
-          <div class="flex-1 flex items-center justify-center relative">
-            <div id="ch-preview" class="relative flex items-center justify-center">
+          <div id="ch-stage" onmousemove="moveCrosshairPreview(event)" onmouseleave="resetCrosshairPreview()" class="flex-1 flex items-center justify-center relative cursor-none overflow-hidden select-none min-h-[210px]">
+            <div id="ch-preview" class="relative flex items-center justify-center pointer-events-none">
               <div id="ch-top" class="absolute"></div>
               <div id="ch-bottom" class="absolute"></div>
               <div id="ch-left" class="absolute"></div>
               <div id="ch-right" class="absolute"></div>
               <div id="ch-dot" class="absolute hidden"></div>
             </div>
+            <span class="absolute top-2 right-2 text-[10px] text-slate-300/80 bg-black/55 px-2 py-0.5 rounded pointer-events-none">Наведи курсор на карту</span>
           </div>
 
           <div class="flex gap-2 bg-black/70 p-2 rounded-xl border border-slate-800">
@@ -552,6 +553,21 @@
           <label class="flex items-center justify-between text-sm cursor-pointer">
             <span>Чёрная обводка</span>
             <input id="inp-outline" type="checkbox" checked onchange="updateCrosshair()" class="cs-check">
+          </label>
+          <label class="flex items-center justify-between text-sm cursor-pointer">
+            <span>T-стиль (без верхней риски)</span>
+            <input id="inp-tstyle" type="checkbox" onchange="updateCrosshair()" class="cs-check">
+          </label>
+          <label class="flex items-center justify-between text-sm cursor-pointer">
+            <div class="relative group flex items-center gap-2">
+              <span>Follow Recoil (за отдачей)</span>
+              <span class="w-4 h-4 rounded-full bg-slate-800 text-amber-400 text-[10px] font-bold flex items-center justify-center shrink-0">?</span>
+              <div class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute left-0 bottom-full mb-2 w-64 p-3 rounded-xl bg-[#0d1017] border border-amber-500/40 shadow-2xl text-[11px] text-slate-300 leading-relaxed z-30">
+                <div class="font-semibold text-amber-400 mb-1">cl_crosshair_recoil 1</div>
+                В игре при зажиме (спрее) прицел двигается за реальным разбросом пуль, помогая контролировать отдачу.
+              </div>
+            </div>
+            <input id="inp-recoil" type="checkbox" onchange="updateCrosshair()" class="cs-check">
           </label>
           <div class="pt-3 border-t border-[#1f2633] text-xs text-slate-400">
             Совет: для дальних дистанций (Mirage / Dust 2) лучше подходят тонкие статические прицелы с зазором <span class="text-amber-400">-3</span> или <span class="text-amber-400">-4</span>.

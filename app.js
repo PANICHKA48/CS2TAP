@@ -189,6 +189,8 @@ function updateCrosshair() {
   const alpha = alphaEl ? parseInt(alphaEl.value) : 255;
   const dot = document.getElementById('inp-dot').checked;
   const outline = document.getElementById('inp-outline').checked;
+  const tStyle = document.getElementById('inp-tstyle')?.checked || false;
+  const recoil = document.getElementById('inp-recoil')?.checked || false;
 
   document.getElementById('val-size').textContent = size;
   document.getElementById('val-thick').textContent = thick;
@@ -210,6 +212,7 @@ function updateCrosshair() {
   });
 
   const top = document.getElementById('ch-top');
+  top.classList.toggle('hidden', tStyle);
   top.style.width = pxThick + 'px'; top.style.height = pxSize + 'px';
   top.style.transform = `translateY(-${pxGap + pxSize / 2}px)`;
 
@@ -230,7 +233,22 @@ function updateCrosshair() {
   dotEl.style.width = pxThick + 'px'; dotEl.style.height = pxThick + 'px';
 
   document.getElementById('ch-command').value =
-    `cl_crosshairsize ${size}; cl_crosshairthickness ${thick}; cl_crosshairgap ${gap}; cl_crosshairalpha ${alpha}; cl_crosshairdot ${dot ? 1 : 0}; cl_crosshair_drawoutline ${outline ? 1 : 0}; cl_crosshaircolor ${colorCode};`;
+    `cl_crosshairsize ${size}; cl_crosshairthickness ${thick}; cl_crosshairgap ${gap}; cl_crosshairalpha ${alpha}; cl_crosshairdot ${dot ? 1 : 0}; cl_crosshair_drawoutline ${outline ? 1 : 0}; cl_crosshair_t ${tStyle ? 1 : 0}; cl_crosshair_recoil ${recoil ? 1 : 0}; cl_crosshaircolor ${colorCode};`;
+}
+
+function moveCrosshairPreview(e) {
+  const stage = document.getElementById('ch-stage');
+  const ch = document.getElementById('ch-preview');
+  if (!stage || !ch) return;
+  const rect = stage.getBoundingClientRect();
+  const offsetX = e.clientX - rect.left - rect.width / 2;
+  const offsetY = e.clientY - rect.top - rect.height / 2;
+  ch.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
+}
+
+function resetCrosshairPreview() {
+  const ch = document.getElementById('ch-preview');
+  if (ch) ch.style.transform = 'translate(0px, 0px)';
 }
 
 function applyPreset(player) {
@@ -250,6 +268,8 @@ function applyPreset(player) {
   if (document.getElementById('inp-alpha')) document.getElementById('inp-alpha').value = 255;
   document.getElementById('inp-dot').checked = p.dot;
   document.getElementById('inp-outline').checked = p.outline;
+  if (document.getElementById('inp-tstyle')) document.getElementById('inp-tstyle').checked = false;
+  if (document.getElementById('inp-recoil')) document.getElementById('inp-recoil').checked = false;
   setColor(p.color);
 }
 

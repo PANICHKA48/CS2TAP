@@ -121,10 +121,11 @@
           m[i].l=1*new Date();
           for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
           k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
-      })(window, document,'script','https://yandex.ru', 'ym');
+      })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=115060324', 'ym');
+
       ym(115060324, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
   </script>
-  <noscript><div><img src="https://yandex.ru" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+  <noscript><div><img src="https://mc.yandex.ru/watch/115060324" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
   <!-- /Yandex.Metrika counter -->
 </head>
 <body class="min-h-screen flex flex-col">
@@ -294,16 +295,6 @@
             </div>
           </div>
 
-              <div class="flex gap-2">
-                <button onclick="copyMyTapId(this)" class="flex-1 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold">Скопировать ID</button>
-                <button onclick="promptAdminClaim()" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-slate-400 hover:text-amber-400">Ввести код</button>
-              </div>
-            </div>
-            <div class="p-3 rounded-xl bg-black/70 border border-slate-800 flex justify-between font-mono">
-              <span class="text-slate-400">Побед / Поражений:</span>
-              <strong id="ui-wl" class="text-white">0 / 0</strong>
-            </div>
-          </div>
 
           <!-- Контент 3: Дуэль 1 на 1 с другом -->
           <div id="modal-body-friends" class="hidden flex-1 overflow-y-auto py-3 space-y-3 text-xs">
@@ -526,23 +517,6 @@
       });
     }
 
-
-    function switchGameTab(tabName) {
-      ['battle', 'deck', 'friends'].forEach(name => {
-        const panel = document.getElementById('game-tab-' + name);
-        const btn = document.getElementById('tab-btn-' + name);
-        const active = name === tabName;
-        if (panel) panel.classList.toggle('hidden', !active);
-        if (btn) {
-          btn.className = active
-            ? 'py-1.5 rounded-lg bg-amber-500 text-black font-bold transition'
-            : 'py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 font-semibold transition';
-        }
-      });
-      if (tabName === 'battle') ArenaGame.draw();
-      if (tabName === 'deck') renderDeckUpgrade();
-    }
-
     function refreshProfileHeader() {
       document.getElementById('ui-tap-id').textContent = PLAYER_PROFILE.cs2tap_id;
       document.getElementById('ui-csr').textContent = PLAYER_PROFILE.csr;
@@ -602,13 +576,6 @@
         AppwriteDuel.declineInvite(pendingInviteDoc);
       }
       pendingInviteDoc = null;
-    }
-
-
-
-    function toggleArenaSound(btn) {
-      ArenaSound.muted = !ArenaSound.muted;
-      btn.textContent = ArenaSound.muted ? '🔇' : '🔊';
     }
 
     function onCanvasClick(e) {
@@ -697,15 +664,6 @@
         if (st) btn.classList.toggle('opacity-50', ArenaGame.myMoney < st.cost);
       });
     }
-
-    function showMatchResult(isWin, deltaCsr, reward) {
-      refreshProfileHeader();
-      const ov = document.getElementById('arena-overlay');
-      if (ov) ov.classList.remove('hidden');
-      document.getElementById('arena-overlay-title').textContent = isWin ? 'ПОБЕДА В МАТЧЕ!' : 'ПОРАЖЕНИЕ';
-      document.getElementById('arena-overlay-desc').textContent = 'Рейтинг: ' + (deltaCsr > 0 ? '+' : '') + deltaCsr + ' CSR • Награда: +' + reward + ' 💰';
-    }
-
 
     function renderDeckUpgrade() {
       const grid = document.getElementById('ui-deck-grid');

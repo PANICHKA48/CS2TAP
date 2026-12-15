@@ -725,6 +725,7 @@ const AppwriteDuel = {
     if (target === PLAYER_PROFILE.cs2tap_id) return alert('Нельзя вызвать самого себя!');
 
     this.roomId = 'duel_' + Date.now();
+    this.lastMoveKey = '';
     this.isHost = true;
     this.waitStartedAt = Date.now();
     const base = CloudBridge.endpoint + '/databases/' + CloudBridge.dbId + '/collections';
@@ -757,6 +758,7 @@ const AppwriteDuel = {
 
   async acceptInvite(doc) {
     this.roomId = doc.room_id;
+    this.lastMoveKey = '';
     this.isHost = false;
     const url = CloudBridge.endpoint + '/databases/' + CloudBridge.dbId + '/collections/rooms/documents/' + this.roomId;
     await fetch(url, {

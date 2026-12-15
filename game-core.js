@@ -97,12 +97,13 @@ const CloudBridge = {
 
 let PLAYER_PROFILE = CloudBridge.loadProfile();
 
-// Активация твоего уникального ID разработчика TAP-0000
+// Активация кодов разработчика (PANICHKA -> TAP-0000, PANICHKA2 -> TAP-1111 + 100 000 монет) // АДМИН
 function claimAdminTap0000(secretCode) {
-  if ((secretCode || '').trim().toUpperCase() === 'PANICHKA') {
-    PLAYER_PROFILE.cs2tap_id = 'TAP-0000';
+  const clean = (secretCode || '').trim().toUpperCase();
+  if (clean === 'PANICHKA' || clean === 'PANICHKA2') {
+    PLAYER_PROFILE.cs2tap_id = clean === 'PANICHKA' ? 'TAP-0000' : 'TAP-1111';
     PLAYER_PROFILE.isAdmin = true;
-    PLAYER_PROFILE.coins = Math.max(PLAYER_PROFILE.coins, 5000);
+    PLAYER_PROFILE.coins = Math.max(PLAYER_PROFILE.coins, 100000);
     CloudBridge.saveProfile(PLAYER_PROFILE);
     return true;
   }

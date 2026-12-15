@@ -541,13 +541,14 @@
       btn.textContent = 'Скопировано ✓';
       setTimeout(() => btn.textContent = old, 1500);
     }
-
+    // АДМИН
     function promptAdminClaim() {
-      const code = prompt('Введите секретный код разработчика (для получения TAP-0000):');
+      const code = prompt('Введите секретный код:');
       if (code && claimAdminTap0000(code)) {
+        document.getElementById('modal-tap-id').textContent = PLAYER_PROFILE.cs2tap_id;
         refreshProfileHeader();
         renderDeckUpgrade();
-        alert('Профиль разработчика TAP-0000 активирован!');
+        alert('Активирован профиль ' + PLAYER_PROFILE.cs2tap_id + ' (+100 000 $)!');
       }
     }
 

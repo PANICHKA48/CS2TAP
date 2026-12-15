@@ -471,7 +471,17 @@
     }
 
     function exitBattleToLobby() {
+      if (ArenaGame.active && ArenaGame.mode === 'p2p' && AppwriteDuel.roomId) {
+        const winStatus = AppwriteDuel.isHost ? 'guest_won' : 'host_won';
+        const url = CloudBridge.endpoint + '/databases/' + CloudBridge.dbId + '/collections/rooms/documents/' + AppwriteDuel.roomId;
+        fetch(url, {
+          method: 'PATCH',
+          headers: CloudBridge.headers(),
+          body: JSON.stringify({ data: { status: winStatus } })
+        }).catch(() => {});
+      }
       ArenaGame.active = false;
+      AppwriteDuel.roomId = null;
       document.getElementById('battle-screen').classList.add('hidden');
       document.getElementById('lobby-screen').classList.remove('hidden');
       refreshProfileHeader();

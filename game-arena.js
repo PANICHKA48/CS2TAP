@@ -714,25 +714,23 @@ const AppwriteDuel = {
           return;
         }
         if (room.last_move) {
-          const packet = JSON.parse(room.last_move);
-          const list = Array.isArray(packet.moves) ? packet.moves : (packet.key ? new Array(packet) : new Array());
-          list.forEach(mv => {
-            if (mv.sender !== myId && !this.seenKeys.includes(mv.key)) {
-              this.seenKeys.push(mv.key);
-              const st = getCardStats(mv.cardId, mv.lvl || 1);
-              ArenaGame.spawnCard('enemy', st, mv.x, mv.y);
-            }
-          });
-          if (!this.isHost && packet.towers && ArenaGame.active) {
+          const mv = JSON.parse(room.last_move);
+          if (mv.sender && mv.sender !== myId && mv.key && !this.seenKeys.includes(mv.key)) {
+            this.seenKeys.push(mv.key);
+            const st = getCardStats(mv.cardId, mv.lvl || 1);
+            ArenaGame.spawnCard('enemy', st, mv.x, mv.y);
+          }
+          if (!this.isHost && mv.tw && ArenaGame.active) {
             const mapMirror = { en_A: 'my_B', en_B: 'my_A', en_Mid: 'my_Mid', my_A: 'en_B', my_B: 'en_A', my_Mid: 'en_Mid' };
             ArenaGame.towers.forEach(tw => {
               const hostTwId = mapMirror[tw.id];
-              if (hostTwId && typeof packet.towers[hostTwId] === 'number') {
-                tw.hp = packet.towers[hostTwId];
+              if (hostTwId && typeof mv.tw[hostTwId] === 'number') {
+                tw.hp = mv.tw[hostTwId];
               }
             });
           }
         }
+
       } catch (e) {}
     }
   },
@@ -802,23 +800,18 @@ const AppwriteDuel = {
   async sendMove(cardId, lvl, x, y) {
     if (!this.roomId) return;
     const url = CloudBridge.endpoint + '/databases/' + CloudBridge.dbId + '/collections/rooms/documents/' + this.roomId;
-    this.moveHistory.push({
-      sender: PLAYER_PROFILE.cs2tap_id,
-      key: Math.random().toString(36).slice(2, 9),
-      cardId: cardId,
-      lvl: lvl,
-      x: x,
-      y: y
-    });
-    if (this.moveHistory.length > 8) this.moveHistory.shift();
-
     const twSnap = {};
     if (this.isHost) {
       ArenaGame.towers.forEach(t => { twSnap[t.id] = Math.round(t.hp); });
     }
     const payload = JSON.stringify({
-      moves: this.moveHistory,
-      towers: this.isHost ? twSnap : null
+      sender: PLAYER_PROFILE.cs2tap_id,
+      key: Math.random().toString(36).slice(2, 9),
+      cardId: cardId,
+      lvl: lvl,
+      x: Number(x.toFixed(3)),
+      y: Number(y.toFixed(3)),
+      tw: this.isHost ? twSnap : null
     });
     await fetch(url, {
       method: 'PATCH',
@@ -826,6 +819,7 @@ const AppwriteDuel = {
       body: JSON.stringify({ data: { last_move: payload } })
     }).catch(() => {});
   }
+
 };
 
 // Безопасный Fullscreen без чёрного экрана при выходе

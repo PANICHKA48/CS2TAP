@@ -166,7 +166,7 @@
     <div id="arena-fullscreen-wrap" class="max-w-[460px] w-full card rounded-2xl p-2.5 sm:p-3 flex flex-col justify-between relative overflow-hidden">
 
       <!-- ЭКРАН 1: ГЛАВНОЕ ЛОББИ (по твоей схеме: верхний HUD, 4 кнопки справа, центр и 2 3D-кнопки снизу) -->
-      <div id="lobby-screen" class="relative h-[620px] flex-1 min-h-0 rounded-xl bg-gradient-to-b from-[#0f1624] via-[#0a0f18] to-[#070a11] border border-slate-800/90 p-3.5 flex flex-col justify-between overflow-hidden">
+      <div id="lobby-screen" class="relative min-h-[calc(100dvh-175px)] flex-1 rounded-xl bg-gradient-to-b from-[#0f1624] via-[#0a0f18] to-[#070a11] border border-slate-800/90 p-3.5 flex flex-col justify-between overflow-hidden">
         <!-- Фоновое золотое свечение по центру -->
         <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,rgba(245,158,11,0.18),transparent_62%)]"></div>
 
@@ -261,11 +261,6 @@
               <span class="text-slate-400">Побед / Поражений:</span>
               <strong id="ui-wl" class="text-white">0 / 0</strong>
             </div>
-            <div class="p-3 rounded-xl bg-black/50 border border-slate-800 space-y-1 text-slate-400">
-              <div class="text-[10px] font-mono text-amber-400 uppercase">СКОРО В ЭТОМ МЕНЮ</div>
-              <div>• Тест «Угадай про-игрока по прицелу»</div>
-              <div>• Глобальный Топ-100 рейтинга CSR</div>
-            </div>
           </div>
 
           <!-- Контент 3: Дуэль 1 на 1 с другом -->
@@ -286,7 +281,7 @@
 
       <!-- ЭКРАН 2: САМА АРЕНА БОЯ (появляется после нажатия В БОЙ) -->
       <div id="battle-screen" class="hidden flex-1 flex flex-col justify-between space-y-2 min-h-0">
-        <div class="relative h-[490px] flex-1 min-h-0 rounded-xl border-2 border-slate-800 overflow-hidden bg-[#131c29]">
+        <div class="relative min-h-[calc(100dvh-285px)] flex-1 rounded-xl border-2 border-slate-800 overflow-hidden bg-[#131c29]">
           <canvas id="arena-canvas" onclick="onCanvasClick(event)" ontouchstart="onCanvasTouch(event)" class="w-full h-full block cursor-crosshair"></canvas>
 
           <!-- Таймер и мини-кнопки управления сверху поверх карты -->
@@ -477,13 +472,26 @@
 
     function startFriendDuel() {
       const val = document.getElementById('friend-id-input').value.trim();
+      const btn = document.querySelector('#modal-body-friends button');
+      if (btn) btn.textContent = 'Подключение...';
+
       if (!val) {
         P2PDuel.initPeer(id => {
-          alert('Комната создана! Скажи другу ввести твой ID: ' + PLAYER_PROFILE.cs2tap_id);
+          if (btn) btn.textContent = 'Ждём друга (' + PLAYER_PROFILE.cs2tap_id + ')...';
+          alert('Комната создана! Скажи другу ввести твой ID: ' + PLAYER_PROFILE.cs2tap_id + ' и нажать «Запустить дуэль».');
         });
         return;
       }
+
       P2PDuel.joinFriend(val);
+      setTimeout(() => {
+        if (P2PDuel.conn && P2PDuel.conn.open) {
+          startBattleMode('p2p');
+        } else if (btn) {
+          btn.textContent = 'Запустить дуэль 1×1';
+          alert('Не удалось подключиться к ' + val.toUpperCase() + '. Убедись, что друг нажал «Запустить дуэль» с пустым полем!');
+        }
+      }, 2500);
     }
 
     function toggleArenaSound(btn) {

@@ -641,7 +641,7 @@ const P2PDuel = {
     this.peer.on('connection', connection => {
       this.conn = connection;
       this.bindEvents(false);
-      ArenaGame.initMatch('p2p');
+      startBattleMode('p2p')
     });
   },
   joinFriend(friendTapId) {
@@ -654,7 +654,7 @@ const P2PDuel = {
   },
   bindEvents(isGuest) {
     if (!this.conn) return;
-    this.conn.on('open', () => { if (isGuest) ArenaGame.initMatch('p2p'); });
+    this.conn.on('open', () => { if (isGuest) startBattleMode('p2p') });
     this.conn.on('data', data => {
       if (data && data.type === 'SPAWN') {
         const st = getCardStats(data.cardId, data.lvl || 1);

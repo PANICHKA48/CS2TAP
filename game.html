@@ -472,12 +472,16 @@
 
     function exitBattleToLobby() {
       if (ArenaGame.active && ArenaGame.mode === 'p2p' && AppwriteDuel.roomId) {
+        const rid = AppwriteDuel.roomId;
         const winStatus = AppwriteDuel.isHost ? 'guest_won' : 'host_won';
-        const url = CloudBridge.endpoint + '/databases/' + CloudBridge.dbId + '/collections/rooms/documents/' + AppwriteDuel.roomId;
+        const url = CloudBridge.endpoint + '/databases/' + CloudBridge.dbId + '/collections/rooms/documents';
         fetch(url, {
-          method: 'PATCH',
+          method: 'POST',
           headers: CloudBridge.headers(),
-          body: JSON.stringify({ data: { status: winStatus } })
+          body: JSON.stringify({
+            documentId: 'end_' + rid,
+            data: { room_id: rid, status: winStatus, last_move: '' }
+          })
         }).catch(() => {});
       }
       ArenaGame.active = false;

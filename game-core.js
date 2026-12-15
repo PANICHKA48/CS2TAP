@@ -17,16 +17,23 @@ const GAME_CARDS_DB = {
 
 const DEFAULT_DECK = ['donk', 'm0NESY', 'NiKo', 'StRoGo', 'flash', 'molotov', 'he', 'smoke'];
 
-// Адаптер облачной синхронизации (готов под Firebase Realtime Database без затирания прогресса)
+// Адаптер облачной синхронизации Appwrite Cloud (профили + слияние прогресса без потерь)
 const CloudBridge = {
-  enabled: false, // Переключится в true после вставки конфига Firebase
-  firebaseUrl: '', // Например: 'https://firebasedatabase.app'
+  enabled: true,
+  endpoint: 'https://fra.cloud.appwrite.io/v1',
+  projectId: '6b215b98001eea4af46b',
+  dbId: 'arena_db',
+
+  headers() {
+    return {
+      'Content-Type': 'application/json',
+      'X-Appwrite-Project': this.projectId
+    };
+  },
 
   loadProfile() {
     let saved = null;
-    try {
-      saved = JSON.parse(localStorage.getItem('cs2tap_arena_profile'));
-    } catch (e) {}
+    try { saved = JSON.parse(localStorage.getItem('cs2tap_arena_profile')); } catch (e) {}
 
     if (!saved || !saved.cs2tap_id) {
       const randNum = Math.floor(1000 + Math.random() * 8999);
@@ -51,12 +58,9 @@ const CloudBridge = {
   saveProfile(profile) {
     profile.updatedAt = Date.now();
     localStorage.setItem('cs2tap_arena_profile', JSON.stringify(profile));
-    if (this.enabled && this.firebaseUrl) {
-      this.syncToFirebase(profile);
-    }
+    if (this.enabled) this.syncToAppwrite(profile);
   },
 
-  // Слияние прогресса без потери нафармленных монет/уровней при подключении облака
   mergeProfiles(localP, cloudP) {
     if (!cloudP) return localP;
     const mergedLevels = Object.assign({}, localP.cardsLevel);
@@ -66,7 +70,7 @@ const CloudBridge = {
       });
     }
     return {
-      cs2tap_id: localP.isAdmin ? 'TAP-0000' : (cloudP.cs2tap_id || localP.cs2tap_id),
+      cs2tap_id: localP.isAdmin ? localP.cs2tap_id : (cloudP.cs2tap_id || localP.cs2tap_id),
       nickname: localP.nickname || cloudP.nickname,
       isAdmin: Boolean(localP.isAdmin || cloudP.isAdmin),
       csr: Math.max(localP.csr || 1000, cloudP.csr || 1000),
@@ -80,22 +84,36 @@ const CloudBridge = {
     };
   },
 
-  async syncToFirebase(profile) {
+  async syncToAppwrite(profile) {
+    const docUrl = this.endpoint + '/databases/' + this.dbId + '/collections/profiles/documents/' + profile.cs2tap_id;
     try {
-      const res = await fetch(this.firebaseUrl + '/profiles/' + profile.cs2tap_id + '.json');
-      const cloudData = res.ok ? await res.json() : null;
-      const safeData = this.mergeProfiles(profile, cloudData);
-      localStorage.setItem('cs2tap_arena_profile', JSON.stringify(safeData));
-      await fetch(this.firebaseUrl + '/profiles/' + safeData.cs2tap_id + '.json', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(safeData)
-      });
-    } catch (err) {}
+      const getRes = await fetch(docUrl, { headers: this.headers() });
+      if (getRes.ok) {
+        const doc = await getRes.json();
+        const cloudData = doc.data ? JSON.parse(doc.data) : null;
+        const merged = this.mergeProfiles(profile, cloudData);
+        localStorage.setItem('cs2tap_arena_profile', JSON.stringify(merged));
+        await fetch(docUrl, {
+          method: 'PATCH',
+          headers: this.headers(),
+          body: JSON.stringify({ data: { nickname: merged.nickname, data: JSON.stringify(merged) } })
+        });
+      } else {
+        await fetch(this.endpoint + '/databases/' + this.dbId + '/collections/profiles/documents', {
+          method: 'POST',
+          headers: this.headers(),
+          body: JSON.stringify({
+            documentId: profile.cs2tap_id,
+            data: { cs2tap_id: profile.cs2tap_id, nickname: profile.nickname, data: JSON.stringify(profile) }
+          })
+        });
+      }
+    } catch (e) {}
   }
 };
 
 let PLAYER_PROFILE = CloudBridge.loadProfile();
+
 
 // Активация кодов разработчика (PANICHKA -> TAP-0000, PANICHKA2 -> TAP-1111 + 100 000 монет) // АДМИН
 function claimAdminTap0000(secretCode) {

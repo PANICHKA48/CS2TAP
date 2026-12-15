@@ -8,7 +8,6 @@
   <link rel="canonical" href="https://cs2tap.ru/game" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon.png" />
   <link rel="shortcut icon" href="/img/favicon.png" />
@@ -553,28 +552,22 @@
     }
 
     function startFriendDuel() {
-      const val = document.getElementById('friend-id-input').value.trim();
+      const val = document.getElementById('friend-id-input').value.trim().toUpperCase();
       const btn = document.querySelector('#modal-body-friends button');
-      if (btn) btn.textContent = 'Подключение...';
+      if (!val) return alert('Впиши ID друга (например, TAP-1111) или нажми на него в списке друзей!');
+      if (btn) btn.textContent = 'Отправка вызова ' + val + '...';
 
-      if (!val) {
-        P2PDuel.initPeer(id => {
-          if (btn) btn.textContent = 'Ждём друга (' + PLAYER_PROFILE.cs2tap_id + ')...';
-          alert('Комната создана! Скажи другу ввести твой ID: ' + PLAYER_PROFILE.cs2tap_id + ' и нажать «Запустить дуэль».');
-        });
-        return;
-      }
-
-      P2PDuel.joinFriend(val);
-      setTimeout(() => {
-        if (P2PDuel.conn && P2PDuel.conn.open) {
-          startBattleMode('p2p');
-        } else if (btn) {
-          btn.textContent = 'Запустить дуэль 1×1';
-          alert('Не удалось подключиться к ' + val.toUpperCase() + '. Убедись, что друг нажал «Запустить дуэль» с пустым полем!');
-        }
-      }, 2500);
+      AppwriteDuel.sendInvite(val).then(() => {
+        if (btn) btn.textContent = 'Ждём ответа от ' + val + '...';
+      });
     }
+
+    function showIncomingInvite(doc) {
+      const ok = confirm('⚔️ Игрок ' + doc.from_nick + ' (' + doc.from_id + ') вызывает тебя на дуэль 1 на 1! Принять?');
+      if (ok) AppwriteDuel.acceptInvite(doc);
+    }
+
+
 
     function toggleArenaSound(btn) {
       ArenaSound.muted = !ArenaSound.muted;
@@ -733,6 +726,7 @@
     renderDeckUpgrade();
     renderHandDock();
     if (typeof lucide !== 'undefined') lucide.createIcons();
+    AppwriteDuel.startPolling();
   </script>
 </body>
 </html>

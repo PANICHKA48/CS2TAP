@@ -193,8 +193,8 @@ const ArenaGame = {
     this.myMoney -= st.cost;
     this.spawnCard('me', st, spawnX, spawnY);
 
-    if (this.mode === 'p2p' && P2PDuel.conn && P2PDuel.conn.open) {
-      P2PDuel.conn.send({ type: 'SPAWN', cardId: st.id, lvl: st.lvl, x: 1 - spawnX, y: 1 - spawnY });
+    if (this.mode === 'p2p') {
+      AppwriteDuel.sendMove(st.id, st.lvl, 1 - spawnX, 1 - spawnY);
     }
 
     const idx = this.hand.indexOf(this.selectedCardId);
@@ -423,6 +423,7 @@ const ArenaGame = {
 
   finishMatch(isWin) {
     this.active = false;
+    AppwriteDuel.roomId = null;
     const deltaCsr = isWin ? 28 : -16;
     const reward = isWin ? 150 : 35;
     PLAYER_PROFILE.csr = Math.max(100, PLAYER_PROFILE.csr + deltaCsr);
@@ -628,60 +629,126 @@ const ArenaGame = {
   }
 };
 
-const P2PDuel = {
-  peer: null,
-  conn: null,
-  roomCode: '',
-  initPeer(onReady, onError) {
-    if (typeof Peer === 'undefined') {
-      if (onError) onError('Библиотека P2P не загрузилась. Обнови страницу.');
+// Облачный движок дуэлей 1 на 1 через Appwrite (вызовы только в лобби + ход боя)
+const AppwriteDuel = {
+  roomId: null,
+  isHost: false,
+  pollId: null,
+  lastMoveKey: '',
+
+  startPolling() {
+    clearInterval(this.pollId);
+    this.pollId = setInterval(() => this.tickNetwork(), 900);
+  },
+
+  async tickNetwork() {
+    if (!CloudBridge.enabled) return;
+    const base = CloudBridge.endpoint + '/databases/' + CloudBridge.dbId + '/collections';
+    const myId = PLAYER_PROFILE.cs2tap_id;
+
+    // 1. Входящие приглашения проверяем ТОЛЬКО если мы в лобби (не в игре и не в комнате)
+    if (!ArenaGame.active && !this.roomId) {
+      try {
+        const res = await fetch(base + '/invites/documents/' + myId, { headers: CloudBridge.headers() });
+        if (res.ok) {
+          const doc = await res.json();
+          await fetch(base + '/invites/documents/' + myId, { method: 'DELETE', headers: CloudBridge.headers() });
+          if (doc && doc.from_id && (Date.now() - Number(doc.ts || 0) < 30000)) {
+            if (typeof showIncomingInvite === 'function') showIncomingInvite(doc);
+          }
+        }
+      } catch (e) {}
       return;
     }
-    if (this.peer && !this.peer.destroyed) {
-      if (onReady) onReady(this.roomCode);
-      return;
+
+    // 2. Если мы ждём ответа друга или уже сражаемся — читаем комнату
+    if (this.roomId) {
+      try {
+        const res = await fetch(base + '/rooms/documents/' + this.roomId, { headers: CloudBridge.headers() });
+        if (!res.ok) return;
+        const room = await res.json();
+
+        if (this.isHost && room.status === 'accepted' && !ArenaGame.active) {
+          startBattleMode('p2p');
+        }
+        if (room.last_move) {
+          const mv = JSON.parse(room.last_move);
+          if (mv.sender !== myId && mv.key !== this.lastMoveKey) {
+            this.lastMoveKey = mv.key;
+            const st = getCardStats(mv.cardId, mv.lvl || 1);
+            ArenaGame.spawnCard('enemy', st, mv.x, mv.y);
+          }
+        }
+      } catch (e) {}
     }
-    const shortId = 'cs2tap-' + PLAYER_PROFILE.cs2tap_id.toLowerCase();
-    this.peer = new Peer(shortId, {
-      config: {
-        iceServers: [
-          { urls: 'stun:stun.l.google.com:19302' },
-          { urls: 'stun:stun1.l.google.com:19302' }
-        ]
-      }
+  },
+
+  async sendInvite(friendTapId) {
+    const target = (friendTapId || '').trim().toUpperCase();
+    if (!target.startsWith('TAP-')) return alert('Введи корректный ID в формате TAP-XXXX');
+    if (target === PLAYER_PROFILE.cs2tap_id) return alert('Нельзя вызвать самого себя!');
+
+    this.roomId = 'duel_' + Date.now();
+    this.isHost = true;
+    const base = CloudBridge.endpoint + '/databases/' + CloudBridge.dbId + '/collections';
+
+    await fetch(base + '/rooms/documents', {
+      method: 'POST',
+      headers: CloudBridge.headers(),
+      body: JSON.stringify({
+        documentId: this.roomId,
+        data: { room_id: this.roomId, status: 'waiting', last_move: '' }
+      })
     });
-    this.peer.on('open', id => {
-      this.roomCode = id;
-      if (onReady) onReady(id);
-    });
-    this.peer.on('error', err => {
-      if (onError) onError(err.type || 'Ошибка сети');
-    });
-    this.peer.on('connection', connection => {
-      this.conn = connection;
-      this.bindEvents(false);
-      startBattleMode('p2p');
+
+    await fetch(base + '/invites/documents/' + target, { method: 'DELETE', headers: CloudBridge.headers() }).catch(() => {});
+    await fetch(base + '/invites/documents', {
+      method: 'POST',
+      headers: CloudBridge.headers(),
+      body: JSON.stringify({
+        documentId: target,
+        data: {
+          to_id: target,
+          from_id: PLAYER_PROFILE.cs2tap_id,
+          from_nick: PLAYER_PROFILE.nickname || PLAYER_PROFILE.cs2tap_id,
+          room_id: this.roomId,
+          ts: String(Date.now())
+        }
+      })
     });
   },
-  joinFriend(friendTapId, onError) {
-    const clean = (friendTapId || '').trim().toLowerCase();
-    const target = clean.startsWith('cs2tap-') ? clean : 'cs2tap-' + clean;
-    this.initPeer(() => {
-      this.conn = this.peer.connect(target, { reliable: true });
-      this.bindEvents(true);
-    }, onError);
-  },
-  bindEvents(isGuest) {
-    if (!this.conn) return;
-    this.conn.on('open', () => { if (isGuest) startBattleMode('p2p') });
-    this.conn.on('data', data => {
-      if (data && data.type === 'SPAWN') {
-        const st = getCardStats(data.cardId, data.lvl || 1);
-        ArenaGame.spawnCard('enemy', st, data.x, data.y);
-      }
+
+  async acceptInvite(doc) {
+    this.roomId = doc.room_id;
+    this.isHost = false;
+    const url = CloudBridge.endpoint + '/databases/' + CloudBridge.dbId + '/collections/rooms/documents/' + this.roomId;
+    await fetch(url, {
+      method: 'PATCH',
+      headers: CloudBridge.headers(),
+      body: JSON.stringify({ data: { status: 'accepted' } })
     });
+    startBattleMode('p2p');
+  },
+
+  async sendMove(cardId, lvl, x, y) {
+    if (!this.roomId) return;
+    const url = CloudBridge.endpoint + '/databases/' + CloudBridge.dbId + '/collections/rooms/documents/' + this.roomId;
+    const payload = JSON.stringify({
+      sender: PLAYER_PROFILE.cs2tap_id,
+      key: Math.random().toString(36).slice(2, 9),
+      cardId: cardId,
+      lvl: lvl,
+      x: x,
+      y: y
+    });
+    await fetch(url, {
+      method: 'PATCH',
+      headers: CloudBridge.headers(),
+      body: JSON.stringify({ data: { last_move: payload } })
+    }).catch(() => {});
   }
 };
+
 
 function toggleArenaFullscreen() {
   const wrap = document.getElementById('arena-fullscreen-wrap');

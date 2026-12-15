@@ -641,7 +641,7 @@ const ArenaGame = {
   }
 };
 
-// Облачный движок дуэлей 1 на 1 через Appwrite (каждый ход — отдельный документ, 0 потерь и 0 PATCH)
+// Облачный движок дуэлей 1 на 1 через Appwrite (мгновенное удаление прочитанных ходов = 0 дублей)
 const AppwriteDuel = {
   roomId: null,
   isHost: false,
@@ -672,7 +672,7 @@ const AppwriteDuel = {
     const base = CloudBridge.endpoint + '/databases/' + CloudBridge.dbId + '/collections';
     const myId = PLAYER_PROFILE.cs2tap_id;
 
-    // 1. Проверяем входящие приглашения в лобби
+    // 1. Входящие приглашения проверяем только в лобби
     if (!ArenaGame.active && !this.roomId) {
       try {
         const res = await fetch(base + '/invites/documents/' + myId, { headers: CloudBridge.headers() });
@@ -687,14 +687,16 @@ const AppwriteDuel = {
       return;
     }
 
-    // 2. Читаем события комнаты (через список документов комнаты — без PATCH!)
+    // 2. Читаем свежие события комнаты (limit 100 + удаление прочитанного чужого хода)
     if (this.roomId) {
       if (this.isHost && !ArenaGame.active && (Date.now() - this.waitStartedAt > 25000)) {
         this.resetInviteState('Время вышло • Вызвать снова');
         return;
       }
       try {
-        const res = await fetch(base + '/rooms/documents?queries[]=' + encodeURIComponent('{"method":"equal","attribute":"room_id","values":["' + this.roomId + '"]}'), {
+        const q1 = encodeURIComponent('{"method":"equal","attribute":"room_id","values":["' + this.roomId + '"]}');
+        const q2 = encodeURIComponent('{"method":"limit","values":[100]}');
+        const res = await fetch(base + '/rooms/documents?queries[]=' + q1 + '&queries[]=' + q2, {
           headers: CloudBridge.headers()
         });
         if (!res.ok) return;
@@ -704,6 +706,7 @@ const AppwriteDuel = {
         docs.forEach(d => {
           if (this.isHost && d.status === 'declined' && !ArenaGame.active) {
             this.resetInviteState('Отклонено • Вызвать снова');
+            return;
           }
           if (this.isHost && d.status === 'accepted' && !ArenaGame.active) {
             const rid = this.roomId;
@@ -711,24 +714,33 @@ const AppwriteDuel = {
             this.roomId = rid;
             this.isHost = true;
             startBattleMode('p2p');
+            return;
           }
           if (ArenaGame.active && (d.status === 'host_won' || d.status === 'guest_won')) {
             const iWon = (this.isHost && d.status === 'host_won') || (!this.isHost && d.status === 'guest_won');
             ArenaGame.finishMatch(iWon);
+            return;
           }
           if (d.last_move) {
             const mv = JSON.parse(d.last_move);
             if (mv.s && mv.s !== myId && mv.k && !this.seenKeys.includes(mv.k)) {
               this.seenKeys.push(mv.k);
+              // Удаляем прочитанный ход из базы, чтобы не было дублей
+              fetch(base + '/rooms/documents/' + d.$id, { method: 'DELETE', headers: CloudBridge.headers() }).catch(() => {});
+
               const st = getCardStats(mv.c, mv.l || 1);
               ArenaGame.spawnCard('enemy', st, mv.x, mv.y);
-            }
-            if (!this.isHost && mv.tw && ArenaGame.active) {
-              const mapMirror = { en_A: 'my_B', en_B: 'my_A', en_Mid: 'my_Mid', my_A: 'en_B', my_B: 'en_A', my_Mid: 'en_Mid' };
-              ArenaGame.towers.forEach(tw => {
-                const hostTwId = mapMirror[tw.id];
-                if (hostTwId && typeof mv.tw[hostTwId] === 'number') tw.hp = mv.tw[hostTwId];
-              });
+
+              if (!this.isHost && ArenaGame.active) {
+                if (typeof mv.t === 'number') ArenaGame.timer = mv.t;
+                if (mv.tw) {
+                  const mapMirror = { en_A: 'my_B', en_B: 'my_A', en_Mid: 'my_Mid', my_A: 'en_B', my_B: 'en_A', my_Mid: 'en_Mid' };
+                  ArenaGame.towers.forEach(tw => {
+                    const hostTwId = mapMirror[tw.id];
+                    if (hostTwId && typeof mv.tw[hostTwId] === 'number') tw.hp = mv.tw[hostTwId];
+                  });
+                }
+              }
             }
           }
         });
@@ -741,7 +753,7 @@ const AppwriteDuel = {
     if (!target.startsWith('TAP-')) return alert('Введи корректный ID в формате TAP-XXXX');
     if (target === PLAYER_PROFILE.cs2tap_id) return alert('Нельзя вызвать самого себя!');
 
-    this.roomId = 'duel_' + Date.now();
+    this.roomId = 'duel_' + Date.now() + '_' + Math.floor(Math.random() * 999);
     this.isHost = true;
     this.waitStartedAt = Date.now();
     this.seenKeys = new Array();
@@ -793,7 +805,16 @@ const AppwriteDuel = {
     const key = Math.random().toString(36).slice(2, 9);
     const twSnap = {};
     if (this.isHost) ArenaGame.towers.forEach(t => { twSnap[t.id] = Math.round(t.hp); });
-    const payload = JSON.stringify({ s: PLAYER_PROFILE.cs2tap_id, k: key, c: cardId, l: lvl, x: Number(x.toFixed(2)), y: Number(y.toFixed(2)), tw: this.isHost ? twSnap : null });
+    const payload = JSON.stringify({
+      s: PLAYER_PROFILE.cs2tap_id,
+      k: key,
+      c: cardId,
+      l: lvl,
+      x: Number(x.toFixed(2)),
+      y: Number(y.toFixed(2)),
+      t: this.isHost ? Math.floor(ArenaGame.timer) : null,
+      tw: this.isHost ? twSnap : null
+    });
     await fetch(base + '/rooms/documents', {
       method: 'POST',
       headers: CloudBridge.headers(),
@@ -801,6 +822,7 @@ const AppwriteDuel = {
     }).catch(() => {});
   }
 };
+
 
 
 // Безопасный Fullscreen без чёрного экрана при выходе

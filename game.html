@@ -170,6 +170,7 @@
         <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,rgba(245,158,11,0.18),transparent_62%)]"></div>
 
         <!-- Верхняя панель лобби: Баланс $ слева, Рейтинг CSR справа -->
+
         <div class="relative z-10 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/75 border border-amber-500/35 shadow-lg">
             <span class="w-5 h-5 rounded-full bg-amber-500 text-black font-extrabold text-xs flex items-center justify-center">$</span>
@@ -179,6 +180,18 @@
           <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/75 border border-sky-500/35 shadow-lg">
             <span class="text-[10px] font-bold uppercase text-sky-400">CSR:</span>
             <span id="ui-csr" class="font-display font-extrabold text-white text-sm tracking-wide">1000</span>
+          </div>
+        </div>
+
+        <!-- Внутриигровой баннер входящего вызова 1×1 (без системного confirm) -->
+        <div id="incoming-invite-banner" class="hidden relative z-30 p-3 rounded-xl bg-[#0d1320]/95 border-2 border-amber-400 shadow-[0_0_25px_rgba(245,158,11,0.45)] flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-[10px] font-mono text-amber-400 uppercase font-bold">⚔️ ВЫЗОВ НА ДУЭЛЬ 1×1</div>
+            <div id="invite-sender-text" class="text-xs font-bold text-white truncate">Игрок TAP-0000</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="handleInviteDecision(true)" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs transition">Принять</button>
+            <button onclick="handleInviteDecision(false)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-500 text-white font-bold text-xs transition">✕</button>
           </div>
         </div>
 
@@ -306,7 +319,7 @@
 
       <!-- ЭКРАН 2: САМА АРЕНА БОЯ (появляется после нажатия В БОЙ) -->
       <div id="battle-screen" class="hidden flex-1 flex flex-col justify-between space-y-2 min-h-0">
-        <div class="relative min-h-[calc(100dvh-285px)] flex-1 rounded-xl border-2 border-slate-800 overflow-hidden bg-[#131c29]">
+        <div class="relative h-[450px] sm:h-[520px] flex-1 min-h-0 rounded-xl border-2 border-slate-800 overflow-hidden bg-[#131c29]">
           <canvas id="arena-canvas" onclick="onCanvasClick(event)" ontouchstart="onCanvasTouch(event)" class="w-full h-full block cursor-crosshair"></canvas>
 
           <!-- Таймер и мини-кнопки управления сверху поверх карты -->
@@ -327,7 +340,7 @@
         <!-- Нижний Dock карт и экономика $ -->
         <div class="bg-[#0b0f17] p-2 rounded-xl border border-amber-500/25 space-y-1.5 shrink-0">
           <div class="flex items-stretch gap-1.5">
-            <div class="w-13 shrink-0 rounded-xl bg-black/70 border border-slate-800 p-1 flex flex-col items-center justify-between text-center">
+            <div class="w-12 shrink-0 rounded-xl bg-black/70 border border-slate-800 px-0.5 py-1 flex flex-col items-center justify-between text-center">
               <span class="text-[8px] uppercase text-slate-400 font-bold">След.</span>
               <div id="ui-next-box" class="w-8 h-8 rounded-lg bg-slate-800 overflow-hidden flex items-center justify-center text-[11px] font-bold text-amber-400">?</div>
               <span id="ui-next-cost" class="text-[9px] font-mono text-emerald-400">$0</span>
@@ -562,9 +575,23 @@
       });
     }
 
+    let pendingInviteDoc = null;
+
     function showIncomingInvite(doc) {
-      const ok = confirm('⚔️ Игрок ' + doc.from_nick + ' (' + doc.from_id + ') вызывает тебя на дуэль 1 на 1! Принять?');
-      if (ok) AppwriteDuel.acceptInvite(doc);
+      pendingInviteDoc = doc;
+      const banner = document.getElementById('incoming-invite-banner');
+      const txt = document.getElementById('invite-sender-text');
+      if (txt) txt.textContent = (doc.from_nick || doc.from_id) + ' (' + doc.from_id + ')';
+      if (banner) banner.classList.remove('hidden');
+    }
+
+    function handleInviteDecision(accepted) {
+      const banner = document.getElementById('incoming-invite-banner');
+      if (banner) banner.classList.add('hidden');
+      if (accepted && pendingInviteDoc) {
+        AppwriteDuel.acceptInvite(pendingInviteDoc);
+      }
+      pendingInviteDoc = null;
     }
 
 

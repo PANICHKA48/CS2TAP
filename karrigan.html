@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Прицел кэрриган в КС 2 (karrigan, 2026) — прицел, сенса, DPI и конфиг | CS2TAP</title>
+  <meta name="description" content="Актуальный прицел и настройки Финн Андерсен (karrigan, Free Agent) в CS2 2026: команды прицела, сенса 1.05, 800 DPI (840 eDPI), разрешение 1280×960, девайсы и готовый конфиг karrigan.cfg." />
+  <link rel="canonical" href="https://cs2tap.rukarrigan" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon.png" />
+  <link rel="shortcut icon" href="/img/favicon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon2.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="/favicon2.png" />
+  <meta property="og:site_name" content="CS2TAP" />
+  <meta property="og:title" content="Прицел кэрриган в КС 2 (karrigan, 2026) — команды прицела, сенса и конфиг" />
+  <meta property="og:description" content="Скопируй актуальный прицел karrigan, настройки мыши (800 DPI, 1.05), видео и скачай готовый karrigan.cfg в 1 клик." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://cs2tap.rukarrigan" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Как поставить прицел строго (StRoGo) в CS2?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Прицел Ивана StRoGo Шурпатова в CS2 ставится через консоль командами: cl_crosshairstyle 4; cl_crosshairsize 1.5; cl_crosshairthickness 0.5; cl_crosshairgap -3; cl_crosshair_drawoutline 0; cl_crosshairdot 0; cl_crosshaircolor 4;"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Какая сенса и DPI у StRoGo в CS2?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "StRoGo играет на 800 DPI с игровой чувствительностью 1.15 в CS2, что даёт 920 eDPI при частоте опроса мыши 4000 Гц."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "На каком разрешении и формате играет StRoGo?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "StRoGo использует разрешение 1280x960 с соотношением сторон 4:3 в растянутом режиме (Stretched)."
+        }
+      }
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Как поставить прицел кэрриган (karrigan) в CS2?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Вставьте в консоль CS2 строку: cl_crosshairstyle 4; cl_crosshairsize 1; cl_crosshairthickness 1; cl_crosshairgap -4; cl_crosshair_drawoutline 0; cl_crosshairdot 0; cl_crosshaircolor 1; cl_crosshairusealpha 1; cl_crosshairalpha 255;"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Какая сенса и DPI у karrigan?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "karrigan играет на 800 DPI с игровой чувствительностью 1.05, что даёт 840 eDPI. Сенса в зуме — 1.00."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "На каком разрешении играет karrigan?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Он использует разрешение 1280×960 (соотношение сторон 4:3 Stretched)."
+        }
+      }
+    ]
+  }
+  </script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Manrope', 'sans-serif'], display: ['Unbounded', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+  <style>
+    html { scrollbar-gutter: stable; overflow-anchor: none; }
+    body {
+      background-color: #06080d;
+      background-image:
+        radial-gradient(ellipse 85% 50% at 50% -8%, rgba(245, 158, 11, 0.26), transparent 68%),
+        radial-gradient(circle at 12% 35%, rgba(56, 189, 248, 0.08), transparent 45%),
+        radial-gradient(circle at 88% 75%, rgba(245, 158, 11, 0.10), transparent 50%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.4) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.4) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+      background-attachment: fixed;
+      color: #f1f5f9;
+      animation: gridDrift 28s linear infinite;
+    }
+    @keyframes gridDrift {
+      0% { background-position: 0 0, 0 0, 0 0, 0 0, 0 0; }
+      100% { background-position: 0 0, 0 0, 0 0, 44px 44px, 44px 44px; }
+    }
+    .card {
+      background: linear-gradient(165deg, rgba(26, 32, 46, 0.88) 0%, rgba(12, 15, 23, 0.95) 100%);
+      border: 1px solid rgba(245, 158, 11, 0.22);
+      border-top: 1px solid rgba(251, 191, 36, 0.48);
+      box-shadow: 0 18px 45px -12px rgba(0, 0, 0, 0.85), inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(14px);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover {
+      border-color: rgba(245, 158, 11, 0.45);
+      box-shadow: 0 22px 55px -12px rgba(0, 0, 0, 0.9), 0 0 28px -6px rgba(245, 158, 11, 0.22), inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+    }
+    .card-lift {
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .card-lift:hover { transform: translateY(-4px); }
+    .neon-glow { box-shadow: 0 0 25px rgba(245, 158, 11, 0.18); }
+    .btn-shimmer { position: relative; overflow: hidden; }
+    .btn-shimmer::after {
+      content: "";
+      position: absolute;
+      top: 0; left: -120%;
+      width: 60%; height: 100%;
+      background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+      transform: skewX(-20deg);
+      transition: left 0.55s ease;
+      pointer-events: none;
+    }
+    .btn-shimmer:hover::after { left: 140%; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @media (max-width: 768px) {
+      body {
+        background-image:
+          radial-gradient(ellipse 85% 50% at 50% -8%, rgba(245, 158, 11, 0.24), transparent 68%),
+          radial-gradient(circle at 12% 35%, rgba(56, 189, 248, 0.08), transparent 45%),
+          radial-gradient(circle at 88% 75%, rgba(245, 158, 11, 0.10), transparent 50%),
+          linear-gradient(to right, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 1px, transparent 1px) !important;
+        background-size: 100% 100%, 100% 100%, 100% 100%, 44px 44px, 44px 44px !important;
+        background-attachment: scroll !important;
+      }
+    }
+  </style>
+
+  <!-- Yandex.Metrika counter -->
+  <script type="text/javascript">
+      (function(m,e,t,r,i,k,a){
+          m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+          m[i].l=1*new Date();
+          for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+          k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+      })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=115060324', 'ym');
+
+      ym(115060324, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+  </script>
+  <noscript><div><img src="https://mc.yandex.ru/watch/115060324" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+  <!-- /Yandex.Metrika counter -->
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <header class="border-b border-amber-500/20 bg-[#070910]/85 backdrop-blur-xl sticky top-0 z-50">
+    <div class="max-w-6xl mx-auto px-4 h-18 py-3 flex flex-wrap items-center justify-between gap-3">
+      <a href="/" class="flex items-center gap-3 cursor-pointer group select-none">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 p-[1.5px] shadow-[0_0_20px_rgba(245,158,11,0.35)] group-hover:shadow-[0_0_28px_rgba(245,158,11,0.6)] transition">
+          <div class="w-full h-full rounded-[10px] bg-[#090c14] flex items-center justify-center">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="8" stroke="#f59e0b" stroke-width="2" stroke-dasharray="10 4"/>
+              <path d="M12 2V6M12 18V22M2 12H6M18 12H22" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="12" cy="12" r="2" fill="#ffffff"/>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-display text-2xl font-extrabold tracking-wider text-white leading-none">CS2<span class="text-amber-400">TAP</span></span>
+            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">RU</span>
+          </div>
+          <span class="text-[9px] uppercase tracking-[0.28em] text-slate-400 font-semibold block mt-0.5">CYBER TOOLKIT</span>
+        </div>
+      </a>
+
+      <nav class="flex items-center gap-1 w-full sm:w-auto overflow-x-auto no-scrollbar whitespace-nowrap bg-slate-900/75 p-1.5 rounded-2xl border border-amber-500/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+        <a href="/" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-white/5 hover:text-white transition">Главная</a>
+        <a href="crosshair" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-white/5 hover:text-white transition">Прицелы</a>
+        <a href="players" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500 text-black transition">Про-игроки</a>
+        <a href="binds" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-white/5 hover:text-white transition">Бинды и Конфиг</a>
+        <a href="fps" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-white/5 hover:text-white transition">Оптимизация FPS</a>
+        <a href="tools" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-white/5 hover:text-white transition">Инструменты</a>
+        <a href="guides" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-white/5 hover:text-white transition">Гайды</a>
+        <a href="game" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-white/5 hover:text-white transition">Игры и тесты</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-8 flex-1 w-full space-y-8">
+
+    <div class="flex items-center gap-2 text-xs text-slate-400">
+      <a href="/" class="hover:text-amber-400 transition">Главная</a>
+      <span>/</span>
+      <a href="players" class="hover:text-amber-400 transition">Про-игроки и стримеры</a>
+      <span>/</span>
+      <span class="text-slate-200 font-semibold">karrigan (Free Agent)</span>
+    </div>
+
+    <div class="card rounded-2xl p-6 sm:p-8 space-y-6">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-5">
+          <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-gradient-to-br from-amber-500/25 to-slate-900 border-2 border-amber-500/40 overflow-hidden shrink-0 flex items-center justify-center shadow-[0_0_25px_rgba(245,158,11,0.2)]">
+            <img src="img/players/karrigan.webp" alt="Прицел и настройки karrigan в CS2" class="w-full h-full object-cover object-top" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <span style="display:none;" class="w-full h-full items-center justify-center font-display font-extrabold text-amber-400 text-2xl">KA</span>
+          </div>
+          <div class="space-y-2.5">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-[10px] uppercase tracking-[0.2em] text-amber-300 font-bold">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span>PRO PROFILE // FREE AGENT • 2026</span>
+            </div>
+            <h1 class="font-display text-3xl sm:text-3xl font-extrabold text-white uppercase leading-tight">
+              ПРИЦЕЛ И НАСТРОЙКИ <span class="text-amber-400 drop-shadow-[0_0_15px_rgba(245,158,11,0.4)]">KARRIGAN</span> В КС 2
+            </h1>
+            <p class="text-slate-300 text-sm leading-relaxed">
+              Актуальный конфиг Финн Андерсен (<strong class="text-white">«karrigan» / кэрриган</strong>): команды прицела CS2, настройки мыши (800 DPI, 1.05), разрешение 1280×960 и девайсы.
+            </p>
+          </div>
+        </div>
+
+
+        <div class="grid grid-cols-2 gap-3 shrink-0">
+          <div class="rounded-xl bg-black/55 border border-amber-500/20 py-3 px-4 text-center">
+            <div class="text-[10px] text-slate-400 uppercase tracking-wider">DPI / Сенса</div>
+            <div class="font-display text-lg font-extrabold text-white mt-0.5">800 / 1.05</div>
+          </div>
+          <div class="rounded-xl bg-black/55 border border-amber-500/40 py-3 px-4 text-center">
+            <div class="text-[10px] text-amber-300 uppercase tracking-wider">eDPI</div>
+            <div class="font-display text-lg font-extrabold text-amber-400 mt-0.5">840</div>
+          </div>
+          <div class="rounded-xl bg-black/55 border border-amber-500/20 py-3 px-4 text-center">
+            <div class="text-[10px] text-slate-400 uppercase tracking-wider">Разрешение</div>
+            <div class="font-display text-lg font-extrabold text-white mt-0.5">1280×960</div>
+          </div>
+          <div class="rounded-xl bg-black/55 border border-amber-500/20 py-3 px-4 text-center">
+            <div class="text-[10px] text-slate-400 uppercase tracking-wider">Формат</div>
+            <div class="font-display text-lg font-extrabold text-emerald-400 mt-0.5">4:3 Stretched</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-5 border-t border-slate-800 flex flex-wrap items-center gap-3">
+        <button onclick="copyText('CSGO-7er9p-dWfdr-MsBpm-FxyCU-8Bu8O', this)" class="btn-shimmer px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs sm:text-sm transition neon-glow">
+          Скопировать прицел karrigan
+        </button>
+        <button onclick="downloadStrogoCfg()" class="px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 font-semibold text-xs sm:text-sm transition">
+          Скачать karrigan.cfg ↓
+        </button>
+
+        <a href="crosshair" class="px-4 py-3 text-amber-400 hover:text-amber-300 text-xs sm:text-sm font-semibold transition">
+          Открыть в редакторе прицелов →
+        </a>
+      </div>
+    </div>
+
+    <!-- Превью прицела и консольные команды -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-5 card rounded-2xl p-6 flex flex-col justify-between space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-display text-base font-bold text-white uppercase">Превью прицела</h2>
+          <div class="flex gap-1.5 bg-black/60 p-1 rounded-xl border border-slate-800 text-xs">
+            <button onclick="setBg('dark', this)" class="bg-btn px-2.5 py-1 rounded-lg bg-amber-500 text-black font-bold transition">Тёмный</button>
+            <button onclick="setBg('mirage', this)" class="bg-btn px-2.5 py-1 rounded-lg text-slate-300 hover:bg-slate-800 font-semibold transition">Mirage</button>
+            <button onclick="setBg('dust2', this)" class="bg-btn px-2.5 py-1 rounded-lg text-slate-300 hover:bg-slate-800 font-semibold transition">Dust 2</button>
+          </div>
+        </div>
+
+        <div id="previewBox" class="h-48 rounded-xl bg-[#090d14] border border-slate-800 flex items-center justify-center relative overflow-hidden bg-cover bg-center">
+          <div class="relative w-12 h-12 flex items-center justify-center">
+            <div class="absolute" style="width:3px;height:2px;background:#00ff00;transform:translateX(-3px)"></div><div class="absolute" style="width:3px;height:2px;background:#00ff00;transform:translateX(3px)"></div><div class="absolute" style="width:2px;height:3px;background:#00ff00;transform:translateY(-3px)"></div><div class="absolute" style="width:2px;height:3px;background:#00ff00;transform:translateY(3px)"></div>
+          </div>
+          <span class="absolute bottom-2.5 right-3 text-[10px] font-mono text-slate-400 bg-black/60 px-2 py-0.5 rounded">1280×960 • 4:3</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 text-center text-xs">
+          <div class="p-2.5 rounded-xl bg-black/50 border border-slate-800">
+            <span class="text-slate-400 block">Длина</span>
+            <strong class="text-white font-mono">1</strong>
+          </div>
+          <div class="p-2.5 rounded-xl bg-black/50 border border-slate-800">
+            <span class="text-slate-400 block">Толщина</span>
+            <strong class="text-white font-mono">1</strong>
+          </div>
+          <div class="p-2.5 rounded-xl bg-black/50 border border-slate-800">
+            <span class="text-slate-400 block">Зазор</span>
+            <strong class="text-white font-mono">-4</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 card rounded-2xl p-6 flex flex-col justify-between space-y-4">
+        <div class="space-y-2">
+          <span class="text-[11px] uppercase tracking-[0.2em] text-amber-400 font-semibold">КОНСОЛЬНЫЕ КОМАНДЫ ПРИЦЕЛА</span>
+          <h2 class="font-display text-xl font-bold text-white uppercase">Как поставить прицел karrigan в CS2</h2>
+          <p class="text-slate-300 text-xs sm:text-sm">
+            Открой консоль в игре на клавишу <code class="text-amber-400">~</code>, вставь строку ниже и нажми Enter — прицел применится мгновенно:
+          </p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-black/70 border border-slate-800 font-mono text-xs text-cyan-300 break-all leading-relaxed select-all">
+          cl_crosshairstyle 4; cl_crosshairsize 1; cl_crosshairthickness 1; cl_crosshairgap -4; cl_crosshair_drawoutline 0; cl_crosshairdot 0; cl_crosshaircolor 1; cl_crosshairusealpha 1; cl_crosshairalpha 255;
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <button onclick="copyText('cl_crosshairstyle 4; cl_crosshairsize 1; cl_crosshairthickness 1; cl_crosshairgap -4; cl_crosshair_drawoutline 0; cl_crosshairdot 0; cl_crosshaircolor 1; cl_crosshairusealpha 1; cl_crosshairalpha 255;', this)" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs transition">
+
+            Копировать команды прицела
+          </button>
+          <span class="text-xs text-slate-400">Вставляется в консоль CS2 (<code class="text-amber-400">~</code>) одной строкой</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Настройки мыши и видео -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="card rounded-2xl p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-display text-lg font-bold text-amber-400 uppercase">Настройки мыши karrigan</h2>
+          <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30">840 eDPI</span>
+        </div>
+        <div class="divide-y divide-slate-800/80 text-sm">
+          <div class="py-2.5 flex justify-between"><span class="text-slate-400">DPI мыши</span><span class="font-mono font-semibold text-white">800</span></div>
+          <div class="py-2.5 flex justify-between"><span class="text-slate-400">Чувствительность (Sensitivity)</span><span class="font-mono font-semibold text-white">1.05</span></div>
+          <div class="py-2.5 flex justify-between"><span class="text-slate-400">Эффективный eDPI</span><span class="font-mono font-semibold text-amber-400">840</span></div>
+          <div class="py-2.5 flex justify-between"><span class="text-slate-400">Чувствительность в зуме (Zoom)</span><span class="font-mono font-semibold text-white">1.00</span></div>
+          <div class="py-2.5 flex justify-between"><span class="text-slate-400">Частота опроса (Polling Rate)</span><span class="font-mono font-semibold text-white">1000 Гц</span></div>
+          <div class="py-2.5 flex justify-between"><span class="text-slate-400">Чувствительность в Windows</span><span class="font-mono font-semibold text-white">6 / 11</span></div>
+        </div>
+      </div>
+
+      <div class="card rounded-2xl p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-display text-lg font-bold text-amber-400 uppercase">Настройки графики и экрана</h2>
+          <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">MAX FPS</span>
+        </div>
+        <div class="divide-y divide-slate-800/80 text-sm">
+          <div class="py-2.5 flex justify-between"><span class="text-slate-400">Разрешение и формат</span><span class="font-mono font-semibold text-white">1280×960 (4:3 Stretched)</span></div>
+          <div class="py-2.5 flex justify-between"><span class="text-slate-400">Повышенный контраст игроков</span><span class="font-mono font-semibold text-emerald-400">Вкл</span></div>
+          <div class="py-2.5 flex justify-between"><span class="text-slate-400">Сглаживание (MSAA)</span><span class="font-mono font-semibold text-white">8x MSAA</span></div>
+          <div class="py-2.5 flex justify-between"><span class="text-slate-400">Общее качество теней</span><span class="font-mono font-semibold text-white">Высокое</span></div>
+          <div class="py-2.5 flex justify-between"><span class="text-slate-400">Детализация моделей / шейдеров</span><span class="font-mono font-semibold text-white">Низкое / Низкое</span></div>
+          <div class="py-2.5 flex justify-between"><span class="text-slate-400">NVIDIA Reflex</span><span class="font-mono font-semibold text-emerald-400">Вкл</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Viewmodel и параметры запуска -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="card rounded-2xl p-6 flex flex-col justify-between space-y-4">
+        <div class="space-y-2">
+          <h2 class="font-display text-lg font-bold text-amber-400 uppercase">Положение рук (Viewmodel)</h2>
+          <p class="text-xs text-slate-300">Классические настройки расположения оружия для максимального обзора экрана:</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-black/70 border border-slate-800 font-mono text-xs text-slate-200 break-all select-all">
+          viewmodel_fov 68; viewmodel_offset_x 2.5; viewmodel_offset_y 0; viewmodel_offset_z -1.5; viewmodel_presetpos 2;
+        </div>
+        <div>
+          <button onclick="copyText('viewmodel_fov 68; viewmodel_offset_x 2.5; viewmodel_offset_y 0; viewmodel_offset_z -1.5; viewmodel_presetpos 2;', this)" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-amber-500 hover:text-black text-white font-semibold text-xs transition">
+            Копировать Viewmodel
+          </button>
+        </div>
+      </div>
+
+      <div class="card rounded-2xl p-6 flex flex-col justify-between space-y-4">
+        <div class="space-y-2">
+          <h2 class="font-display text-lg font-bold text-amber-400 uppercase">Параметры запуска Steam</h2>
+          <p class="text-xs text-slate-300">ПКМ по CS2 в библиотеке Steam → Свойства → Параметры запуска:</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-black/70 border border-slate-800 font-mono text-xs text-amber-300 break-all select-all">
+          -freq 360 -novid -console +exec autoexec.cfg
+        </div>
+        <div>
+          <button onclick="copyText('-freq 360 -novid -console +exec autoexec.cfg', this)" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-amber-500 hover:text-black text-white font-semibold text-xs transition">
+            Копировать параметры запуска
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Девайсы игрока -->
+    <div class="card rounded-2xl p-6 sm:p-8 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="text-[11px] uppercase tracking-[0.2em] text-amber-400 font-semibold">PRO GEAR // ОБОРУДОВАНИЕ</span>
+          <h2 class="font-display text-xl font-bold text-white uppercase mt-1">Девайсы, на которых играет karrigan</h2>
+        </div>
+        <a href="tools" class="text-xs text-amber-400 hover:underline font-semibold">Сравнить eDPI с про-игроками →</a>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="card card-lift p-4 rounded-xl space-y-1.5"><span class="text-[10px] font-mono text-amber-400 uppercase">Игровая мышь</span><h3 class="font-semibold text-white text-sm">ASUS ROG Harpe II Ace Mini</h3><p class="text-[11px] text-slate-400">Беспроводная • 1000 Гц</p></div>
+<div class="card card-lift p-4 rounded-xl space-y-1.5"><span class="text-[10px] font-mono text-amber-400 uppercase">Клавиатура</span><h3 class="font-semibold text-white text-sm">Wooting 80HE+</h3><p class="text-[11px] text-slate-400">Магнитные свитчи • Frost</p></div>
+<div class="card card-lift p-4 rounded-xl space-y-1.5"><span class="text-[10px] font-mono text-amber-400 uppercase">Наушники</span><h3 class="font-semibold text-white text-sm">SteelSeries Arctis Nova Pro</h3><p class="text-[11px] text-slate-400">Беспроводные</p></div>
+<div class="card card-lift p-4 rounded-xl space-y-1.5"><span class="text-[10px] font-mono text-amber-400 uppercase">Коврик</span><h3 class="font-semibold text-white text-sm">VAXEE PA B22</h3><p class="text-[11px] text-slate-400">Ткань • Контроль</p></div>
+      </div>
+    </div>
+
+
+    <!-- Частые вопросы -->
+    <div class="card rounded-2xl p-6 sm:p-8 space-y-4">
+      <h2 class="font-display text-xl font-bold text-white uppercase">Частые вопросы о настройках karrigan</h2>
+      <div class="space-y-2.5">
+        <details class="group rounded-xl bg-black/45 border border-slate-800/90 open:border-amber-500/40 transition" open>
+          <summary class="flex items-center justify-between p-4 cursor-pointer list-none font-display text-sm font-bold text-amber-400 uppercase">
+            <span>Как поставить прицел кэрриган (karrigan) в CS2?</span>
+            <span class="text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+          </summary>
+          <div class="px-4 pb-4 text-sm text-slate-300 leading-relaxed border-t border-slate-800/60 pt-3">
+            Вставьте в консоль CS2 строку: <code class="text-amber-400">cl_crosshairstyle 4; cl_crosshairsize 1; cl_crosshairthickness 1; cl_crosshairgap -4; cl_crosshair_drawoutline 0; cl_crosshairdot 0; cl_crosshaircolor 1; cl_crosshairusealpha 1; cl_crosshairalpha 255;</code>.
+          </div>
+        </details>
+
+        <details class="group rounded-xl bg-black/45 border border-slate-800/90 open:border-amber-500/40 transition">
+          <summary class="flex items-center justify-between p-4 cursor-pointer list-none font-display text-sm font-bold text-amber-400 uppercase">
+            <span>Какая сенса и DPI у karrigan?</span>
+            <span class="text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+          </summary>
+          <div class="px-4 pb-4 text-sm text-slate-300 leading-relaxed border-t border-slate-800/60 pt-3">
+            karrigan играет на <strong class="text-white">800 DPI</strong> с игровой чувствительностью <strong class="text-white">1.05</strong>, что даёт <strong class="text-amber-400">840 eDPI</strong>. Сенса в зуме — <strong class="text-white">1.00</strong>.
+          </div>
+        </details>
+
+        <details class="group rounded-xl bg-black/45 border border-slate-800/90 open:border-amber-500/40 transition">
+          <summary class="flex items-center justify-between p-4 cursor-pointer list-none font-display text-sm font-bold text-amber-400 uppercase">
+            <span>На каком разрешении играет karrigan?</span>
+            <span class="text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+          </summary>
+          <div class="px-4 pb-4 text-sm text-slate-300 leading-relaxed border-t border-slate-800/60 pt-3">
+            Он использует разрешение <strong class="text-white">1280×960 (4:3 Stretched)</strong>.
+          </div>
+        </details>
+      </div>
+    </div>
+
+
+    <!-- Перелинковка на разделы -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <a href="evelone192" class="card card-lift rounded-2xl p-5 block">
+        <span class="text-[10px] font-mono text-amber-400">01 // PRO PROFILE</span>
+        <h3 class="font-display font-bold text-white text-sm uppercase mt-1">Прицел и конфиг Evelone192 →</h3>
+        <p class="text-xs text-slate-300 mt-1">Настройки Вадим Козаков (400 DPI, 1.80)</p>
+      </a>
+      <a href="aunkere" class="card card-lift rounded-2xl p-5 block">
+        <span class="text-[10px] font-mono text-amber-400">02 // PRO PROFILE</span>
+        <h3 class="font-display font-bold text-white text-sm uppercase mt-1">Прицел и конфиг Aunkere →</h3>
+        <p class="text-xs text-slate-300 mt-1">Настройки Евгений Карьят (500 DPI, 2.50)</p>
+      </a>
+      <a href="binds" class="card card-lift rounded-2xl p-5 block">
+        <span class="text-[10px] font-mono text-amber-400">03 // КОНФИГ</span>
+        <h3 class="font-display font-bold text-white text-sm uppercase mt-1">Собрать свой autoexec.cfg →</h3>
+        <p class="text-xs text-slate-300 mt-1">36 рабочих биндов для CS2 в один клик</p>
+      </a>
+    </div>
+
+
+  </main>
+
+  <footer class="border-t border-amber-500/15 bg-[#090b10]/90 py-8 mt-14">
+    <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-slate-400">
+      <div class="text-center sm:text-left space-y-1">
+        <div class="font-semibold text-slate-200">© 2026 CS2TAP.RU — Все права защищены.</div>
+        <div class="text-xs text-slate-500">Информационно-инструментальный портал для игроков Counter-Strike 2. Не является официальным ресурсом Valve Corporation.</div>
+      </div>
+      <div class="flex flex-wrap justify-center gap-4 text-xs font-semibold text-slate-300">
+        <a href="crosshair" class="hover:text-amber-400 transition">Прицелы</a>
+        <a href="players" class="hover:text-amber-400 transition">Про-игроки</a>
+        <a href="binds" class="hover:text-amber-400 transition">Конфиги</a>
+        <a href="fps" class="hover:text-amber-400 transition">Оптимизация</a>
+        <a href="tools" class="hover:text-amber-400 transition">Инструменты</a>
+        <a href="guides" class="hover:text-amber-400 transition">Гайды</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    function copyText(text, btn) {
+      navigator.clipboard.writeText(text).then(function() {
+        const orig = btn.textContent;
+        btn.textContent = 'Скопировано ✓';
+        btn.classList.add('bg-emerald-500', 'text-black');
+        setTimeout(function() {
+          btn.textContent = orig;
+          btn.classList.remove('bg-emerald-500', 'text-black');
+        }, 1800);
+      });
+    }
+
+    function setBg(type, btn) {
+      const box = document.getElementById('previewBox');
+      document.querySelectorAll('.bg-btn').forEach(function(b) {
+        b.className = 'bg-btn px-2.5 py-1 rounded-lg text-slate-300 hover:bg-slate-800 font-semibold transition';
+      });
+      btn.className = 'bg-btn px-2.5 py-1 rounded-lg bg-amber-500 text-black font-bold transition';
+      if (type === 'dark') {
+        box.style.backgroundImage = 'none';
+      } else {
+        box.style.backgroundImage = "linear-gradient(rgba(0,0,0,0.25), rgba(0,0,0,0.45)), url('img/" + type + ".jpg')";
+      }
+    }
+
+    function downloadStrogoCfg() {
+      const cfg = [
+        '// CS2TAP.RU — Конфиг настроек karrigan (Финн Андерсен)',
+        'sensitivity "1.05"',
+        'zoom_sensitivity_ratio "1.00"',
+        'cl_crosshairstyle 4; cl_crosshairsize 1; cl_crosshairthickness 1; cl_crosshairgap -4; cl_crosshair_drawoutline 0; cl_crosshairdot 0; cl_crosshaircolor 1; cl_crosshairusealpha 1; cl_crosshairalpha 255;',
+        'viewmodel_fov "68"',
+        'viewmodel_offset_x "2.5"',
+        'viewmodel_offset_y "0"',
+        'viewmodel_offset_z "-1.5"',
+        'viewmodel_presetpos "2"',
+        'host_writeconfig'
+      ].join('\n');
+
+      const blob = new Blob([cfg], { type: 'text/plain;charset=utf-8' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'karrigan.cfg';
+      link.click();
+    }
+  </script>
+</body>
+</html>
+

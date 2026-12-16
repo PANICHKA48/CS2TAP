@@ -37,6 +37,23 @@ def build_gear_html(gear_list):
         for slot in GEAR_SLOTS
     ])
 
+def sync_nav_and_footer():
+    pages = ['crosshair.html', 'players.html', 'binds.html', 'fps.html', 'tools.html', 'guides.html']
+    nav_old = '<a href="guides" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-white/5 hover:text-white transition">Гайды</a>'
+    nav_new = nav_old + '\n        <a href="game" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:bg-white/5 hover:text-white transition">Игры и тесты</a>'
+    
+    foot_old = '<a href="guides" class="hover:text-amber-400 transition">Гайды</a>'
+    foot_new = foot_old + '\n        <a href="game" class="hover:text-amber-400 transition">Игры и тесты</a>'
+
+    for fname in pages:
+        fpath = os.path.join(DIR, fname)
+        if not os.path.exists(fpath): continue
+        txt = open(fpath, encoding='utf-8').read()
+        if 'href="game"' not in txt:
+            txt = txt.replace('max-w-6xl mx-auto px-4 h-18', 'max-w-7xl mx-auto px-4 h-18')
+            txt = txt.replace(nav_old, nav_new).replace(foot_old, foot_new)
+            open(fpath, 'w', encoding='utf-8').write(txt)
+
 def main():
     tpl = open(os.path.join(DIR, 'player-template.html'), encoding='utf-8').read()
     js_text = open(os.path.join(DIR, 'players-db.js'), encoding='utf-8').read()
